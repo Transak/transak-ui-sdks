@@ -3,7 +3,6 @@ import { Events } from 'Constants/events';
 
 export type TransakConfig = {
   widgetUrl: string;
-  referrer: string;
   themeColor?: string;
 };
 

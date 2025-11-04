@@ -5,10 +5,10 @@ import { TransakConfig } from 'Types/sdk-config.types';
 
 export function generateGlobalTransakUrl(configData: TransakConfig) {
   const { name: sdkName, version: sdkVersion } = packageJson;
-  const { widgetUrl, referrer } = configData || {};
+  const { widgetUrl } = configData || {};
 
-  if (!isValidURL(widgetUrl) || !isValidURL(referrer)) {
-    throw new Error('widgetUrl and referrer are required and must be valid URL!');
+  if (!isValidURL(widgetUrl)) {
+    throw new Error('widgetUrl is required and must be valid URL!');
   }
 
   const urlString = qs.stringifyUrl(

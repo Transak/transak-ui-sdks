@@ -3,14 +3,12 @@ import { Alert } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import * as WebBrowser from 'expo-web-browser';
 import { generateGlobalTransakUrl } from 'Utils/generate-global-transak-url';
-import { validateURL } from 'Utils/validate-url';
 import { Events } from 'Constants/events';
 import { TransakWebViewInputs } from 'Types/sdk-config.types';
 import { EventTypes } from 'Types/events.types';
 
 const TransakWebView = forwardRef<WebView, TransakWebViewInputs>(({ transakConfig, onTransakEvent, ...webviewProps }, ref) => {
   const transakUrl = generateGlobalTransakUrl(transakConfig);
-  const referrer = validateURL(transakConfig.referrer);
   const currentWebviewProps = { ...webviewProps };
 
   delete currentWebviewProps.sharedCookiesEnabled;
@@ -76,10 +74,7 @@ const TransakWebView = forwardRef<WebView, TransakWebViewInputs>(({ transakConfi
       ref={ref}
       {...currentWebviewProps}
       originWhitelist={['*']}
-      source={{
-        uri: transakUrl,
-        headers: { Referrer: referrer },
-      }}
+      source={{ uri: transakUrl }}
       enableApplePay
       allowsInlineMediaPlayback
       mediaPlaybackRequiresUserAction={false}

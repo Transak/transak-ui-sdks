@@ -22,7 +22,6 @@ import { TransakWebView, Events, TransakConfig, OnTransakEvent, Order } from '@t
 function TransakWebViewIntegration() {
   const transakConfig: TransakConfig = {
     widgetUrl: 'api-generated-widgetUrl', // Required
-    referrer: 'https://your-app.com', // Required - Must be a valid URL
   };
 
   const onTransakEventHandler: OnTransakEvent = (event, data) => {
@@ -66,7 +65,7 @@ function TransakWebViewIntegration() {
 ### Props
 
 | Prop           | Description                                                                                                 |
-|:---------------|:------------------------------------------------------------------------------------------------------------|
+| :------------- | :---------------------------------------------------------------------------------------------------------- |
 | transakConfig  | Refer transakConfig section below                                                                           |
 | onTransakEvent | Callback function to listen to widget events such as initialization, order creation, success, failure, etc. |
 
@@ -74,10 +73,9 @@ function TransakWebViewIntegration() {
 
 ### transakConfig
 
-| Property  | Type   | Required | Description                                                |
-|:----------|:-------|:---------|:-----------------------------------------------------------|
-| widgetUrl | string | Yes      | [API generated widgetUrl](https://docs.transak.com/docs/migration-to-api-based-transak-widget-url#widget-url-generation)                             |
-| referrer  | string | Yes      | Valid URL of your app/website (e.g., https://your-app.com) |
+| Property  | Type   | Required | Description                                                                                                              |
+| :-------- | :----- | :------- | :----------------------------------------------------------------------------------------------------------------------- |
+| widgetUrl | string | Yes      | [API generated widgetUrl](https://docs.transak.com/docs/migration-to-api-based-transak-widget-url#widget-url-generation) |
 
 ### Available Events
 
