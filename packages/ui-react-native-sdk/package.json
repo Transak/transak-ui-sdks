@@ -1,7 +1,7 @@
 {
-  "name": "@transak/react-native-sdk",
-  "version": "3.0.0",
-  "description": "A React Native SDK for decentralised applications to onboard their global user base with fiat currency",
+  "name": "@transak/ui-react-native-sdk",
+  "version": "1.0.0",
+  "description": "A React Native SDK for decentralized applications to onboard their global user base with fiat currency",
   "type": "module",
   "types": "lib/index.d.ts",
   "main": "lib/index.cjs",
@@ -33,10 +33,6 @@
   "author": "Transak",
   "license": "ISC",
   "homepage": "https://docs.transak.com/docs/react-native-integration#transak-react-native-sdk",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/Transak/react-native-sdk"
-  },
   "peerDependencies": {
     "@react-native-community/netinfo": "*",
     "@types/react": "*",

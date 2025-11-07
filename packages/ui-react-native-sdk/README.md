@@ -2,17 +2,13 @@
 
 A React Native SDK for decentralized applications to onboard their global user base with fiat currency.
 
-## Migrating from v2.x
-
-- 🔗 **Widget URL Mandatory**: This SDK now only supports API-based Transak Widget URL. Please refer the detailed migration guide [here](https://docs.transak.com/docs/migration-to-api-based-transak-widget-url).
-
 ## Installation
 
 ```sh
-npm i @transak/react-native-sdk
+npm i @transak/ui-react-native-sdk
 ```
 
-Install these required peer dependencies to facilitate auto-linking.
+Install required peer dependencies
 
 ```sh
 npm i react-native-webview
@@ -23,12 +19,11 @@ npm i @react-native-community/netinfo
 ## Example usage
 
 ```tsx
-import { TransakWebView, Events, TransakConfig, OnTransakEvent, Order } from '@transak/react-native-sdk';
+import { TransakWebView, Events, TransakConfig, OnTransakEvent, Order } from '@transak/ui-react-native-sdk';
 
 function TransakWebViewIntegration() {
   const transakConfig: TransakConfig = {
     widgetUrl: 'api-generated-widgetUrl', // Required
-    referrer: 'https://your-app.com', // Required - Must be a valid URL
   };
 
   const onTransakEventHandler: OnTransakEvent = (event, data) => {
@@ -72,7 +67,7 @@ function TransakWebViewIntegration() {
 ### Props
 
 | Prop           | Description                                                                                                 |
-|:---------------|:------------------------------------------------------------------------------------------------------------|
+| :------------- | :---------------------------------------------------------------------------------------------------------- |
 | transakConfig  | Refer transakConfig section below                                                                           |
 | onTransakEvent | Callback function to listen to widget events such as initialization, order creation, success, failure, etc. |
 
@@ -81,9 +76,8 @@ function TransakWebViewIntegration() {
 ### transakConfig
 
 | Property  | Type   | Required | Description                                                                                                              |
-|:----------|:-------|:---------|:-------------------------------------------------------------------------------------------------------------------------|
+| :-------- | :----- | :------- | :----------------------------------------------------------------------------------------------------------------------- |
 | widgetUrl | string | Yes      | [API generated widgetUrl](https://docs.transak.com/docs/migration-to-api-based-transak-widget-url#widget-url-generation) |
-| referrer  | string | Yes      | Valid URL of your app/website (e.g., https://your-app.com)                                                               |
 
 ### Available Events
 
