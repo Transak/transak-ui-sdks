@@ -1,0 +1,118 @@
+/* eslint-disable testing-library/no-node-access */
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { act, render } from "@testing-library/react";
+
+import { APPLE_PAY_EVENT } from "@transak/ui-components-core";
+
+import { TransakApplePay } from "./TransakApplePay";
+
+const UI_MODULE_URL = "https://apple-pay-local.transak.com:5020/?sessionId=abc";
+const UI_MODULE_ORIGIN = "https://apple-pay-local.transak.com:5020";
+
+const findIframe = () =>
+  document.querySelector<HTMLIFrameElement>(
+    'iframe[data-transak-ui-module="apple-pay"]',
+  );
+
+const postFromIframe = (data: unknown) => {
+  const iframe = findIframe();
+  const event = new MessageEvent("message", {
+    data,
+    origin: UI_MODULE_ORIGIN,
+    source: iframe?.contentWindow as Window | null,
+  });
+
+  act(() => {
+    window.dispatchEvent(event);
+  });
+};
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("<TransakApplePay>", () => {
+  it("renders a container div and mounts an iframe with the session url", () => {
+    render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
+
+    const iframe = findIframe();
+
+    expect(iframe).not.toBeNull();
+    expect(iframe?.src).toBe(UI_MODULE_URL);
+  });
+
+  it("fires onReady when the MFE signals ready", () => {
+    const onReady = vi.fn();
+
+    render(
+      <TransakApplePay
+        session={{ uiModuleUrl: UI_MODULE_URL }}
+        onReady={onReady}
+      />,
+    );
+
+    postFromIframe({ event_id: APPLE_PAY_EVENT.READY });
+
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the latest callback after a re-render without remounting", () => {
+    const firstOnReady = vi.fn();
+    const { rerender } = render(
+      <TransakApplePay
+        session={{ uiModuleUrl: UI_MODULE_URL }}
+        onReady={firstOnReady}
+      />,
+    );
+
+    const iframeBefore = findIframe();
+
+    const secondOnReady = vi.fn();
+
+    rerender(
+      <TransakApplePay
+        session={{ uiModuleUrl: UI_MODULE_URL }}
+        onReady={secondOnReady}
+      />,
+    );
+
+    const iframeAfter = findIframe();
+
+    expect(iframeAfter).toBe(iframeBefore);
+
+    postFromIframe({ event_id: APPLE_PAY_EVENT.READY });
+
+    expect(firstOnReady).not.toHaveBeenCalled();
+    expect(secondOnReady).toHaveBeenCalledTimes(1);
+  });
+
+  it("remounts when session changes", () => {
+    const { rerender } = render(
+      <TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />,
+    );
+
+    const firstIframe = findIframe();
+
+    expect(firstIframe).not.toBeNull();
+
+    const nextUrl = "https://apple-pay-local.transak.com:5020/?sessionId=xyz";
+
+    rerender(<TransakApplePay session={{ uiModuleUrl: nextUrl }} />);
+
+    const secondIframe = findIframe();
+
+    expect(secondIframe).not.toBeNull();
+    expect(secondIframe).not.toBe(firstIframe);
+    expect(secondIframe?.src).toBe(nextUrl);
+  });
+
+  it("unmounting the component removes the iframe", () => {
+    const { unmount } = render(
+      <TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />,
+    );
+
+    unmount();
+
+    expect(findIframe()).toBeNull();
+  });
+});

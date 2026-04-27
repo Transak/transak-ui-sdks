@@ -1,0 +1,127 @@
+{
+  "plugins": [
+    "jsx-a11y",
+    "no-relative-import-paths",
+    "@tanstack/query",
+    "@stylistic",
+    "vitest",
+    "testing-library",
+    "prettier"
+  ],
+  "extends": [
+    "airbnb",
+    "plugin:react-hooks/recommended",
+    "plugin:import/recommended",
+    "plugin:promise/recommended",
+    "plugin:jsx-a11y/recommended",
+    "plugin:prettier/recommended"
+  ],
+  "rules": {
+    "react/prop-types": "off",
+    "react/require-default-props": "off",
+    "react/jsx-uses-react": "off",
+    "react/react-in-jsx-scope": "off",
+    "react-hooks/exhaustive-deps": "off",
+    "import/no-default-export": "error",
+    "import/no-extraneous-dependencies": "off",
+    "import/prefer-default-export": "off",
+    "import/extensions": ["error", "ignorePackages", { "js": "never", "jsx": "never", "ts": "never", "tsx": "never" }],
+    "no-relative-import-paths/no-relative-import-paths": ["error", { "allowSameFolder": true }],
+    "@stylistic/lines-between-class-members": ["error", "always"],
+    "@stylistic/padding-line-between-statements": [
+      "error",
+      { "blankLine": "always", "prev": ["const", "let", "var", "function"], "next": "*" },
+      { "blankLine": "any", "prev": ["const", "let", "var"], "next": ["const", "let", "var"] },
+      { "blankLine": "always", "prev": "*", "next": ["return", "if", "throw", "function", "try", "interface", "type", "block-like"] }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.ts?(x)"],
+      "extends": [
+        "airbnb",
+        "airbnb-typescript",
+        "plugin:@typescript-eslint/recommended",
+        "plugin:@typescript-eslint/recommended-type-checked",
+        "plugin:@typescript-eslint/stylistic-type-checked",
+        "plugin:react-hooks/recommended",
+        "plugin:import/recommended",
+        "plugin:import/typescript",
+        "plugin:promise/recommended",
+        "plugin:jsx-a11y/recommended",
+        "plugin:prettier/recommended"
+      ],
+      "rules": {
+        "react/require-default-props": "off",
+        "react/react-in-jsx-scope": "off",
+        "react-hooks/exhaustive-deps": "off",
+        "import/no-default-export": "error",
+        "import/no-extraneous-dependencies": "off",
+        "import/prefer-default-export": "off",
+        "no-relative-import-paths/no-relative-import-paths": ["error", { "allowSameFolder": true }],
+        "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+        "@typescript-eslint/consistent-type-imports": "error",
+        "@typescript-eslint/consistent-type-exports": "error",
+        "@typescript-eslint/no-import-type-side-effects": "error",
+        "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+        "@typescript-eslint/no-floating-promises": "off",
+        "@typescript-eslint/prefer-nullish-coalescing": "off",
+        "@tanstack/query/no-deprecated-options": "off",
+        "@typescript-eslint/lines-between-class-members": "off",
+        "@typescript-eslint/no-throw-literal": "off",
+        "@stylistic/lines-between-class-members": ["error", "always"],
+        "@stylistic/padding-line-between-statements": [
+          "error",
+          { "blankLine": "always", "prev": ["const", "let", "var", "function"], "next": "*" },
+          { "blankLine": "any", "prev": ["const", "let", "var"], "next": ["const", "let", "var"] },
+          { "blankLine": "always", "prev": "*", "next": ["return", "if", "throw", "function", "try", "interface", "type", "block-like"] }
+        ]
+      },
+      "parser": "@typescript-eslint/parser",
+      "parserOptions": {
+        "ecmaFeatures": { "jsx": true },
+        "ecmaVersion": "latest",
+        "sourceType": "module",
+        "projectService": true
+      }
+    },
+    {
+      "files": ["**/*.test.*"],
+      "extends": [
+        "plugin:vitest/recommended",
+        "plugin:testing-library/react"
+      ],
+      "rules": {
+        "@typescript-eslint/consistent-type-imports": "off",
+        "vitest/consistent-test-it": ["error", { "fn": "it", "withinDescribe": "it" }]
+      }
+    },
+    {
+      "files": ["**/*.mock.ts"],
+      "rules": {
+        "@typescript-eslint/consistent-type-imports": "off"
+      }
+    },
+    {
+      "files": ["**/*.d.ts"],
+      "rules": {
+        "@typescript-eslint/consistent-type-imports": "off"
+      }
+    }
+  ],
+  "root": true,
+  "env": {
+    "browser": true,
+    "es2022": true,
+    "node": true
+  },
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "settings": {
+    "import/resolver": {
+      "typescript": true
+    }
+  }
+}
