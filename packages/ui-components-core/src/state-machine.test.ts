@@ -7,7 +7,6 @@ const buildCallbacks = () => {
   const callbacks: Required<ApplePayCallbacks> = {
     onReady: vi.fn(),
     onPaymentCaptured: vi.fn(),
-    onClose: vi.fn(),
     onError: vi.fn(),
   };
 
@@ -56,18 +55,6 @@ describe('state machine', () => {
     });
   });
 
-  it('transitions ready -> closed and fires onClose', () => {
-    const callbacks = buildCallbacks();
-    const machine = createStateMachine(() => callbacks);
-
-    machine.apply({ type: 'mount' });
-    machine.apply({ type: 'ready' });
-    machine.apply({ type: 'closed' });
-
-    expect(machine.getState()).toBe(SDK_STATE.CLOSED);
-    expect(callbacks.onClose).toHaveBeenCalledTimes(1);
-  });
-
   it('transitions to errored from any non-terminal state and fires onError', () => {
     const callbacks = buildCallbacks();
     const machine = createStateMachine(() => callbacks);
@@ -92,10 +79,11 @@ describe('state machine', () => {
     machine.apply({ type: 'mount' });
     machine.apply({ type: 'ready' });
     machine.apply({ type: 'captured', payload: { requestId: 'req_1' } });
-    machine.apply({ type: 'closed' });
+    machine.apply({ type: 'captured', payload: { requestId: 'req_2' } });
 
     expect(machine.getState()).toBe(SDK_STATE.CAPTURED);
-    expect(callbacks.onClose).not.toHaveBeenCalled();
+    expect(callbacks.onPaymentCaptured).toHaveBeenCalledTimes(1);
+    expect(callbacks.onPaymentCaptured).toHaveBeenCalledWith({ requestId: 'req_1' });
   });
 
   it('unmount returns to idle without firing callbacks', () => {
@@ -107,7 +95,6 @@ describe('state machine', () => {
 
     expect(machine.getState()).toBe(SDK_STATE.IDLE);
     expect(callbacks.onReady).not.toHaveBeenCalled();
-    expect(callbacks.onClose).not.toHaveBeenCalled();
     expect(callbacks.onError).not.toHaveBeenCalled();
     expect(callbacks.onPaymentCaptured).not.toHaveBeenCalled();
   });

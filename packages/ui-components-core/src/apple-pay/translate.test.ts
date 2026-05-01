@@ -36,10 +36,6 @@ describe('translateApplePayEvent', () => {
     ).toBeNull();
   });
 
-  it('translates the closed event', () => {
-    expect(translateApplePayEvent({ event_id: APPLE_PAY_EVENT.PAYMENT_CLOSED })).toEqual({ type: 'closed' });
-  });
-
   it('translates a payment-error event with a known code', () => {
     expect(
       translateApplePayEvent({

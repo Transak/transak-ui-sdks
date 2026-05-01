@@ -24,7 +24,6 @@ export type ApplePayCapturedPayload = {
 export type ApplePayCallbacks = {
   onReady?: () => void;
   onPaymentCaptured?: (payload: ApplePayCapturedPayload) => void;
-  onClose?: () => void;
   onError?: (error: ApplePayError) => void;
 };
 

@@ -16,17 +16,16 @@ const parse = (data: string): unknown => {
   }
 };
 
-export function TransakApplePay({ session, onReady, onPaymentCaptured, onClose, onError }: TransakApplePayProps) {
-  const propsRef = useRef({ onReady, onPaymentCaptured, onClose, onError });
+export function TransakApplePay({ session, onReady, onPaymentCaptured, onError }: TransakApplePayProps) {
+  const propsRef = useRef({ onReady, onPaymentCaptured, onError });
 
-  propsRef.current = { onReady, onPaymentCaptured, onClose, onError };
+  propsRef.current = { onReady, onPaymentCaptured, onError };
 
   const machine = useMemo(
     () =>
       createStateMachine(() => ({
         onReady: () => propsRef.current.onReady?.(),
         onPaymentCaptured: (payload) => propsRef.current.onPaymentCaptured?.(payload),
-        onClose: () => propsRef.current.onClose?.(),
         onError: (error) => propsRef.current.onError?.(error),
       })),
     [session.uiModuleUrl],

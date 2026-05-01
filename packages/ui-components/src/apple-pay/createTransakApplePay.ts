@@ -23,7 +23,6 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
   let callbacks: ApplePayCallbacks = {
     onReady: options.onReady,
     onPaymentCaptured: options.onPaymentCaptured,
-    onClose: options.onClose,
     onError: options.onError,
   };
 
@@ -97,7 +96,7 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
     listener = (event: MessageEvent) => {
       if (event.origin !== expectedOrigin) return;
 
-      if (!iframe || event.source !== iframe.contentWindow) return;
+      if (event.source !== iframe?.contentWindow) return;
 
       const translated = translateApplePayEvent(event.data);
 

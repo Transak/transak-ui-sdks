@@ -20,7 +20,7 @@ const postMfeMessage = (iframe: HTMLIFrameElement | null, data: unknown, overrid
   const event = new MessageEvent('message', {
     data,
     origin: overrides.origin ?? UI_MODULE_ORIGIN,
-    source: overrides.source ?? (iframe?.contentWindow as Window | null),
+    source: overrides.source ?? iframe?.contentWindow,
   });
 
   window.dispatchEvent(event);
@@ -198,24 +198,5 @@ describe('createTransakApplePay', () => {
       code: 'SESSION_EXPIRED',
       message: 'expired',
     });
-  });
-
-  it('routes close events through onClose', async () => {
-    createContainer('slot');
-    const onReady = vi.fn();
-    const onClose = vi.fn();
-    const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
-      onReady,
-      onClose,
-    });
-
-    await applePay.mount('slot');
-    const iframe = getMountedIframe();
-
-    postMfeMessage(iframe, { event_id: APPLE_PAY_EVENT.READY });
-    postMfeMessage(iframe, { event_id: APPLE_PAY_EVENT.PAYMENT_CLOSED });
-
-    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -5,7 +5,6 @@ import type { ApplePayError, ApplePayErrorCode } from './types';
 export type TranslatedApplePayEvent =
   | { type: 'ready' }
   | { type: 'captured'; payload: { requestId: string } }
-  | { type: 'closed' }
   | { type: 'error'; payload: ApplePayError };
 
 const PAYMENT_FLOW_ERROR_CODES = new Set<string>(['MERCHANT_VALIDATION_FAILED', 'CAPTURE_FAILED', 'SESSION_EXPIRED', 'CONFIG_LOAD_FAILED']);
@@ -43,9 +42,6 @@ export const translateApplePayEvent = (raw: unknown): TranslatedApplePayEvent | 
 
       return { type: 'captured', payload: { requestId } };
     }
-
-    case APPLE_PAY_EVENT.PAYMENT_CLOSED:
-      return { type: 'closed' };
 
     case APPLE_PAY_EVENT.PAYMENT_ERROR: {
       const code = toErrorCode(raw.data?.code);
