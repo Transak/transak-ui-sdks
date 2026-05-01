@@ -3,14 +3,14 @@ export type ApplePaySession = {
 };
 
 export type ApplePayErrorCode =
-  | "INVALID_OPTIONS"
-  | "INVALID_STATE"
-  | "IFRAME_LOAD_FAILED"
-  | "ORIGIN_MISMATCH"
-  | "MERCHANT_VALIDATION_FAILED"
-  | "CAPTURE_FAILED"
-  | "SESSION_EXPIRED"
-  | "CONFIG_LOAD_FAILED";
+  | 'INVALID_OPTIONS'
+  | 'INVALID_STATE'
+  | 'IFRAME_LOAD_FAILED'
+  | 'ORIGIN_MISMATCH'
+  | 'MERCHANT_VALIDATION_FAILED'
+  | 'CAPTURE_FAILED'
+  | 'SESSION_EXPIRED'
+  | 'CONFIG_LOAD_FAILED';
 
 export type ApplePayError = {
   code: ApplePayErrorCode;

@@ -1,9 +1,6 @@
-import { useEffect, useRef } from "react";
-import { createTransakApplePay } from "@transak/ui-components";
-import type {
-  ApplePayCallbacks,
-  ApplePaySession,
-} from "@transak/ui-components-core";
+import { useEffect, useRef } from 'react';
+import { createTransakApplePay } from '@transak/ui-components';
+import type { ApplePayCallbacks, ApplePaySession } from '@transak/ui-components-core';
 
 export type TransakApplePayProps = ApplePayCallbacks & {
   session: ApplePaySession;
@@ -17,13 +14,7 @@ const nextInstanceId = () => {
   return `transak-apple-pay-${instanceCounter}`;
 };
 
-export function TransakApplePay({
-  session,
-  onReady,
-  onPaymentCaptured,
-  onClose,
-  onError,
-}: TransakApplePayProps) {
+export function TransakApplePay({ session, onReady, onPaymentCaptured, onClose, onError }: TransakApplePayProps) {
   const idRef = useRef<string | null>(null);
 
   if (idRef.current === null) {
@@ -44,8 +35,7 @@ export function TransakApplePay({
     const applePay = createTransakApplePay({
       session: { uiModuleUrl },
       onReady: () => propsRef.current.onReady?.(),
-      onPaymentCaptured: (payload) =>
-        propsRef.current.onPaymentCaptured?.(payload),
+      onPaymentCaptured: (payload) => propsRef.current.onPaymentCaptured?.(payload),
       onClose: () => propsRef.current.onClose?.(),
       onError: (error) => propsRef.current.onError?.(error),
     });
@@ -60,6 +50,9 @@ export function TransakApplePay({
   }, [uiModuleUrl]);
 
   return (
-    <div id={idRef.current} data-transak-ui-module="apple-pay-container" />
+    <div
+      id={idRef.current}
+      data-transak-ui-module="apple-pay-container"
+    />
   );
 }

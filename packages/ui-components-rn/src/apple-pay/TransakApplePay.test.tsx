@@ -1,33 +1,33 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
 
-import { APPLE_PAY_EVENT } from "@transak/ui-components-core";
+import { APPLE_PAY_EVENT } from '@transak/ui-components-core';
 
-import { fireWebViewMessage } from "#test-setup/webview-mock";
-import { TransakApplePay } from "./TransakApplePay";
+import { fireWebViewMessage } from '#test-setup/webview-mock';
+import { TransakApplePay } from './TransakApplePay';
 
-const UI_MODULE_URL = "https://apple-pay-local.transak.com:5020/?sessionId=abc";
+const UI_MODULE_URL = 'https://apple-pay-local.transak.com:5020/?sessionId=abc';
 
 const fire = (data: unknown) => {
   act(() => {
-    fireWebViewMessage("transak-webview", JSON.stringify(data));
+    fireWebViewMessage('transak-webview', JSON.stringify(data));
   });
 };
 
 afterEach(() => {
-  document.body.innerHTML = "";
+  document.body.innerHTML = '';
 });
 
-describe("<TransakApplePay> (RN)", () => {
-  it("renders a WebView with the session uiModuleUrl", () => {
+describe('<TransakApplePay> (RN)', () => {
+  it('renders a WebView with the session uiModuleUrl', () => {
     render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
 
-    const webview = screen.getByTestId("transak-webview");
+    const webview = screen.getByTestId('transak-webview');
 
-    expect(webview.getAttribute("data-src")).toBe(UI_MODULE_URL);
+    expect(webview.getAttribute('data-src')).toBe(UI_MODULE_URL);
   });
 
-  it("fires onReady when the MFE posts the ready event", () => {
+  it('fires onReady when the MFE posts the ready event', () => {
     const onReady = vi.fn();
 
     render(
@@ -42,7 +42,7 @@ describe("<TransakApplePay> (RN)", () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
-  it("fires onPaymentCaptured with the requestId", () => {
+  it('fires onPaymentCaptured with the requestId', () => {
     const onReady = vi.fn();
     const onPaymentCaptured = vi.fn();
 
@@ -57,13 +57,13 @@ describe("<TransakApplePay> (RN)", () => {
     fire({ event_id: APPLE_PAY_EVENT.READY });
     fire({
       event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
-      data: { requestId: "req_7" },
+      data: { requestId: 'req_7' },
     });
 
-    expect(onPaymentCaptured).toHaveBeenCalledWith({ requestId: "req_7" });
+    expect(onPaymentCaptured).toHaveBeenCalledWith({ requestId: 'req_7' });
   });
 
-  it("ignores malformed JSON payloads without throwing", () => {
+  it('ignores malformed JSON payloads without throwing', () => {
     const onReady = vi.fn();
 
     render(
@@ -75,13 +75,13 @@ describe("<TransakApplePay> (RN)", () => {
 
     expect(() => {
       act(() => {
-        fireWebViewMessage("transak-webview", "not-json");
+        fireWebViewMessage('transak-webview', 'not-json');
       });
     }).not.toThrow();
     expect(onReady).not.toHaveBeenCalled();
   });
 
-  it("uses the latest callback after a re-render", () => {
+  it('uses the latest callback after a re-render', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(
       <TransakApplePay

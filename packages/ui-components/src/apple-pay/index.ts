@@ -1,2 +1,2 @@
-export { createTransakApplePay } from "./createTransakApplePay";
-export type { TransakApplePay } from "./createTransakApplePay";
+export { createTransakApplePay } from './createTransakApplePay';
+export type { TransakApplePay } from './createTransakApplePay';

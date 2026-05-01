@@ -1,22 +1,19 @@
 /* eslint-disable testing-library/no-node-access */
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { act, render } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { act, render } from '@testing-library/react';
 
-import { APPLE_PAY_EVENT } from "@transak/ui-components-core";
+import { APPLE_PAY_EVENT } from '@transak/ui-components-core';
 
-import { TransakApplePay } from "./TransakApplePay";
+import { TransakApplePay } from './TransakApplePay';
 
-const UI_MODULE_URL = "https://apple-pay-local.transak.com:5020/?sessionId=abc";
-const UI_MODULE_ORIGIN = "https://apple-pay-local.transak.com:5020";
+const UI_MODULE_URL = 'https://apple-pay-local.transak.com:5020/?sessionId=abc';
+const UI_MODULE_ORIGIN = 'https://apple-pay-local.transak.com:5020';
 
-const findIframe = () =>
-  document.querySelector<HTMLIFrameElement>(
-    'iframe[data-transak-ui-module="apple-pay"]',
-  );
+const findIframe = () => document.querySelector<HTMLIFrameElement>('iframe[data-transak-ui-module="apple-pay"]');
 
 const postFromIframe = (data: unknown) => {
   const iframe = findIframe();
-  const event = new MessageEvent("message", {
+  const event = new MessageEvent('message', {
     data,
     origin: UI_MODULE_ORIGIN,
     source: iframe?.contentWindow as Window | null,
@@ -28,11 +25,11 @@ const postFromIframe = (data: unknown) => {
 };
 
 afterEach(() => {
-  document.body.innerHTML = "";
+  document.body.innerHTML = '';
 });
 
-describe("<TransakApplePay>", () => {
-  it("renders a container div and mounts an iframe with the session url", () => {
+describe('<TransakApplePay>', () => {
+  it('renders a container div and mounts an iframe with the session url', () => {
     render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
 
     const iframe = findIframe();
@@ -41,7 +38,7 @@ describe("<TransakApplePay>", () => {
     expect(iframe?.src).toBe(UI_MODULE_URL);
   });
 
-  it("fires onReady when the MFE signals ready", () => {
+  it('fires onReady when the MFE signals ready', () => {
     const onReady = vi.fn();
 
     render(
@@ -56,7 +53,7 @@ describe("<TransakApplePay>", () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
-  it("uses the latest callback after a re-render without remounting", () => {
+  it('uses the latest callback after a re-render without remounting', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(
       <TransakApplePay
@@ -86,16 +83,14 @@ describe("<TransakApplePay>", () => {
     expect(secondOnReady).toHaveBeenCalledTimes(1);
   });
 
-  it("remounts when session changes", () => {
-    const { rerender } = render(
-      <TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />,
-    );
+  it('remounts when session changes', () => {
+    const { rerender } = render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
 
     const firstIframe = findIframe();
 
     expect(firstIframe).not.toBeNull();
 
-    const nextUrl = "https://apple-pay-local.transak.com:5020/?sessionId=xyz";
+    const nextUrl = 'https://apple-pay-local.transak.com:5020/?sessionId=xyz';
 
     rerender(<TransakApplePay session={{ uiModuleUrl: nextUrl }} />);
 
@@ -106,10 +101,8 @@ describe("<TransakApplePay>", () => {
     expect(secondIframe?.src).toBe(nextUrl);
   });
 
-  it("unmounting the component removes the iframe", () => {
-    const { unmount } = render(
-      <TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />,
-    );
+  it('unmounting the component removes the iframe', () => {
+    const { unmount } = render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
 
     unmount();
 

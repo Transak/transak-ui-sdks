@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 type WebViewMessageEvent = {
   nativeEvent: { data: string };
@@ -22,7 +22,7 @@ export const fireWebViewMessage = (testId: string, data: string) => {
 export const webviewTestIds = () => Array.from(REGISTRY.keys());
 
 export function WebView({ source, onMessage, testID, children }: WebViewProps) {
-  const testId = testID ?? "transak-webview";
+  const testId = testID ?? 'transak-webview';
 
   if (onMessage) {
     REGISTRY.set(testId, onMessage);
@@ -31,7 +31,10 @@ export function WebView({ source, onMessage, testID, children }: WebViewProps) {
   }
 
   return (
-    <div data-testid={testId} data-src={source?.uri ?? ""}>
+    <div
+      data-testid={testId}
+      data-src={source?.uri ?? ''}
+    >
       {children}
     </div>
   );

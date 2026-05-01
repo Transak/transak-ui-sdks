@@ -1,64 +1,55 @@
-import type { ApplePayCallbacks, ApplePayError } from "./apple-pay/types";
+import type { ApplePayCallbacks, ApplePayError } from './apple-pay/types';
 
 export const SDK_STATE = {
-  IDLE: "idle",
-  MOUNTED: "mounted",
-  READY: "ready",
-  CAPTURED: "captured",
-  CLOSED: "closed",
-  ERRORED: "errored",
+  IDLE: 'idle',
+  MOUNTED: 'mounted',
+  READY: 'ready',
+  CAPTURED: 'captured',
+  CLOSED: 'closed',
+  ERRORED: 'errored',
 } as const;
 
 export type SdkState = (typeof SDK_STATE)[keyof typeof SDK_STATE];
 
 export type SdkTransition =
-  | { type: "mount" }
-  | { type: "ready" }
-  | { type: "captured"; payload: { requestId: string } }
-  | { type: "closed" }
-  | { type: "error"; payload: ApplePayError }
-  | { type: "unmount" };
+  | { type: 'mount' }
+  | { type: 'ready' }
+  | { type: 'captured'; payload: { requestId: string } }
+  | { type: 'closed' }
+  | { type: 'error'; payload: ApplePayError }
+  | { type: 'unmount' };
 
 export type StateMachine = {
   getState: () => SdkState;
   apply: (transition: SdkTransition) => void;
 };
 
-const TERMINAL_STATES = new Set<SdkState>([
-  SDK_STATE.CAPTURED,
-  SDK_STATE.CLOSED,
-  SDK_STATE.ERRORED,
-]);
+const TERMINAL_STATES = new Set<SdkState>([SDK_STATE.CAPTURED, SDK_STATE.CLOSED, SDK_STATE.ERRORED]);
 
 const isTerminal = (state: SdkState) => TERMINAL_STATES.has(state);
 
-const nextState = (
-  current: SdkState,
-  transition: SdkTransition,
-): SdkState | null => {
+const nextState = (current: SdkState, transition: SdkTransition): SdkState | null => {
   if (isTerminal(current)) return null;
 
   switch (transition.type) {
-    case "mount":
+    case 'mount':
       return current === SDK_STATE.IDLE ? SDK_STATE.MOUNTED : null;
-    case "ready":
+    case 'ready':
       return current === SDK_STATE.MOUNTED ? SDK_STATE.READY : null;
-    case "captured":
+    case 'captured':
       return current === SDK_STATE.READY ? SDK_STATE.CAPTURED : null;
-    case "closed":
+    case 'closed':
       return current === SDK_STATE.READY ? SDK_STATE.CLOSED : null;
-    case "error":
+    case 'error':
       return SDK_STATE.ERRORED;
-    case "unmount":
+    case 'unmount':
       return SDK_STATE.IDLE;
     default:
       return null;
   }
 };
 
-export const createStateMachine = (
-  getCallbacks: () => ApplePayCallbacks,
-): StateMachine => {
+export const createStateMachine = (getCallbacks: () => ApplePayCallbacks): StateMachine => {
   let state: SdkState = SDK_STATE.IDLE;
 
   const apply = (transition: SdkTransition) => {
@@ -68,21 +59,21 @@ export const createStateMachine = (
 
     state = target;
 
-    if (transition.type === "unmount") return;
+    if (transition.type === 'unmount') return;
 
     const callbacks = getCallbacks();
 
     switch (transition.type) {
-      case "ready":
+      case 'ready':
         callbacks.onReady?.();
         break;
-      case "captured":
+      case 'captured':
         callbacks.onPaymentCaptured?.(transition.payload);
         break;
-      case "closed":
+      case 'closed':
         callbacks.onClose?.();
         break;
-      case "error":
+      case 'error':
         callbacks.onError?.(transition.payload);
         break;
       default:

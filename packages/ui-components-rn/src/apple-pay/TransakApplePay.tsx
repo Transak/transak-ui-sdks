@@ -1,14 +1,8 @@
-import { useEffect, useMemo, useRef } from "react";
-import { WebView } from "react-native-webview";
-import type { WebViewMessageEvent } from "react-native-webview";
-import {
-  createStateMachine,
-  translateApplePayEvent,
-} from "@transak/ui-components-core";
-import type {
-  ApplePayCallbacks,
-  ApplePaySession,
-} from "@transak/ui-components-core";
+import { useEffect, useMemo, useRef } from 'react';
+import { WebView } from 'react-native-webview';
+import type { WebViewMessageEvent } from 'react-native-webview';
+import { createStateMachine, translateApplePayEvent } from '@transak/ui-components-core';
+import type { ApplePayCallbacks, ApplePaySession } from '@transak/ui-components-core';
 
 export type TransakApplePayProps = ApplePayCallbacks & {
   session: ApplePaySession;
@@ -22,13 +16,7 @@ const parse = (data: string): unknown => {
   }
 };
 
-export function TransakApplePay({
-  session,
-  onReady,
-  onPaymentCaptured,
-  onClose,
-  onError,
-}: TransakApplePayProps) {
+export function TransakApplePay({ session, onReady, onPaymentCaptured, onClose, onError }: TransakApplePayProps) {
   const propsRef = useRef({ onReady, onPaymentCaptured, onClose, onError });
 
   propsRef.current = { onReady, onPaymentCaptured, onClose, onError };
@@ -37,8 +25,7 @@ export function TransakApplePay({
     () =>
       createStateMachine(() => ({
         onReady: () => propsRef.current.onReady?.(),
-        onPaymentCaptured: (payload) =>
-          propsRef.current.onPaymentCaptured?.(payload),
+        onPaymentCaptured: (payload) => propsRef.current.onPaymentCaptured?.(payload),
         onClose: () => propsRef.current.onClose?.(),
         onError: (error) => propsRef.current.onError?.(error),
       })),
@@ -46,10 +33,10 @@ export function TransakApplePay({
   );
 
   useEffect(() => {
-    machine.apply({ type: "mount" });
+    machine.apply({ type: 'mount' });
 
     return () => {
-      machine.apply({ type: "unmount" });
+      machine.apply({ type: 'unmount' });
     };
   }, [machine]);
 
@@ -63,6 +50,9 @@ export function TransakApplePay({
   };
 
   return (
-    <WebView source={{ uri: session.uiModuleUrl }} onMessage={handleMessage} />
+    <WebView
+      source={{ uri: session.uiModuleUrl }}
+      onMessage={handleMessage}
+    />
   );
 }
