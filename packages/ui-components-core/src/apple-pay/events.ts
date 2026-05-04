@@ -14,5 +14,5 @@ export type ApplePayMessage =
     }
   | {
       event_id: typeof APPLE_PAY_EVENT.PAYMENT_ERROR;
-      data: { code: string; message: string };
+      data: { code: string };
     };

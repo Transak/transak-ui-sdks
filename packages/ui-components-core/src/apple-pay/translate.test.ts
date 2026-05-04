@@ -36,48 +36,39 @@ describe('translateApplePayEvent', () => {
     ).toBeNull();
   });
 
-  it('translates a payment-error event with a known code', () => {
+  it('passes a payment-error code through verbatim', () => {
     expect(
       translateApplePayEvent({
         event_id: APPLE_PAY_EVENT.PAYMENT_ERROR,
-        data: {
-          code: 'MERCHANT_VALIDATION_FAILED',
-          message: 'validation failed',
-        },
+        data: { code: 'MERCHANT_VALIDATION_FAILED' },
       }),
     ).toEqual({
       type: 'error',
-      payload: {
-        code: 'MERCHANT_VALIDATION_FAILED',
-        message: 'validation failed',
-      },
+      payload: { code: 'MERCHANT_VALIDATION_FAILED' },
     });
   });
 
-  it('falls back to CAPTURE_FAILED for an unknown error code', () => {
+  it('passes an arbitrary error code through unchanged', () => {
     const result = translateApplePayEvent({
       event_id: APPLE_PAY_EVENT.PAYMENT_ERROR,
-      data: { code: 'WEIRD_THING', message: 'weird' },
+      data: { code: 'SOME_FUTURE_CODE_FROM_MFE' },
     });
 
     expect(result).toEqual({
       type: 'error',
-      payload: { code: 'CAPTURE_FAILED', message: 'weird' },
+      payload: { code: 'SOME_FUTURE_CODE_FROM_MFE' },
     });
   });
 
-  it('uses a default message when payment-error omits one', () => {
+  it('falls back to an empty code when payment-error omits one', () => {
     const result = translateApplePayEvent({
       event_id: APPLE_PAY_EVENT.PAYMENT_ERROR,
-      data: { code: 'SESSION_EXPIRED' },
+      data: {},
     });
 
     expect(result).toEqual({
       type: 'error',
-      payload: {
-        code: 'SESSION_EXPIRED',
-        message: 'Apple Pay payment failed.',
-      },
+      payload: { code: '' },
     });
   });
 });

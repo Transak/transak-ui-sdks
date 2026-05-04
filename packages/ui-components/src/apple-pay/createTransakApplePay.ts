@@ -11,6 +11,7 @@ const createIframe = (src: string): HTMLIFrameElement => {
 
   iframe.setAttribute('src', src);
   iframe.setAttribute('allow', 'payment');
+  iframe.setAttribute('title', 'Apple Pay');
   iframe.setAttribute('data-transak-ui-module', 'apple-pay');
   iframe.style.border = 'none';
   iframe.style.width = '100%';
@@ -20,7 +21,7 @@ const createIframe = (src: string): HTMLIFrameElement => {
 };
 
 export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay => {
-  let callbacks: ApplePayCallbacks = {
+  const callbacks: ApplePayCallbacks = {
     onReady: options.onReady,
     onPaymentCaptured: options.onPaymentCaptured,
     onError: options.onError,
@@ -50,14 +51,14 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
     iframe = null;
   };
 
-  const raiseError = (code: Parameters<NonNullable<ApplePayCallbacks['onError']>>[0]['code'], message: string) => {
-    machine.apply({ type: 'error', payload: { code, message } });
+  const raiseError = (code: Parameters<NonNullable<ApplePayCallbacks['onError']>>[0]['code']) => {
+    machine.apply({ type: 'error', payload: { code } });
   };
 
   // eslint-disable-next-line @typescript-eslint/require-await
   const mount = async (containerId: string): Promise<void> => {
     if (!options.session || typeof options.session.uiModuleUrl !== 'string' || options.session.uiModuleUrl.length === 0) {
-      raiseError('INVALID_OPTIONS', 'session.uiModuleUrl is required.');
+      raiseError('INVALID_OPTIONS');
 
       return;
     }
@@ -67,7 +68,7 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
     try {
       expectedOrigin = expectedOriginOf(options.session.uiModuleUrl);
     } catch {
-      raiseError('INVALID_OPTIONS', 'session.uiModuleUrl is not a valid URL.');
+      raiseError('INVALID_OPTIONS');
 
       return;
     }
@@ -75,13 +76,13 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
     const container = document.getElementById(containerId);
 
     if (!container) {
-      raiseError('INVALID_OPTIONS', `No element found with id "${containerId}".`);
+      raiseError('INVALID_OPTIONS');
 
       return;
     }
 
     if (machine.getState() !== SDK_STATE.IDLE) {
-      raiseError('INVALID_STATE', 'component already mounted or cannot mount');
+      raiseError('INVALID_STATE');
 
       return;
     }
@@ -90,7 +91,7 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
 
     loadTimeoutId = setTimeout(() => {
       loadTimeoutId = null;
-      raiseError('IFRAME_LOAD_FAILED', 'The UI module iframe failed to load.');
+      raiseError('IFRAME_LOAD_FAILED');
     }, 10_000);
 
     listener = (event: MessageEvent) => {
@@ -118,7 +119,6 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
   const unmount = () => {
     teardown();
     machine.apply({ type: 'unmount' });
-    callbacks = {};
   };
 
   return {

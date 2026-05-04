@@ -6,7 +6,6 @@ export type {
   ApplePayCallbacks,
   ApplePayCapturedPayload,
   ApplePayError,
-  ApplePayErrorCode,
   ApplePayEventId,
   ApplePayMessage,
   ApplePayOptions,

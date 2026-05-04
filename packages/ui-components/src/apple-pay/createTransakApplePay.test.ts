@@ -50,6 +50,7 @@ describe('createTransakApplePay', () => {
     expect(iframe).not.toBeNull();
     expect(iframe?.src).toBe(UI_MODULE_URL);
     expect(iframe?.getAttribute('allow')).toBe('payment');
+    expect(iframe?.getAttribute('title')).toBe('Apple Pay');
     expect(iframe?.parentElement?.id).toBe('slot');
   });
 
@@ -62,14 +63,7 @@ describe('createTransakApplePay', () => {
 
     await applePay.mount('not-there');
 
-    expect(onError).toHaveBeenCalledTimes(1);
-    const errorArg = onError.mock.calls[0][0] as {
-      code: string;
-      message: string;
-    };
-
-    expect(errorArg.code).toBe('INVALID_OPTIONS');
-    expect(errorArg.message).toContain('not-there');
+    expect(onError).toHaveBeenCalledWith({ code: 'INVALID_OPTIONS' });
     expect(getMountedIframe()).toBeNull();
   });
 
@@ -83,14 +77,7 @@ describe('createTransakApplePay', () => {
 
     await applePay.mount('slot');
 
-    expect(onError).toHaveBeenCalledTimes(1);
-    const errorArg = onError.mock.calls[0][0] as {
-      code: string;
-      message: string;
-    };
-
-    expect(errorArg.code).toBe('INVALID_OPTIONS');
-    expect(typeof errorArg.message).toBe('string');
+    expect(onError).toHaveBeenCalledWith({ code: 'INVALID_OPTIONS' });
   });
 
   it('fires onReady when the MFE emits the ready event', async () => {
@@ -175,6 +162,38 @@ describe('createTransakApplePay', () => {
     expect(onReady).not.toHaveBeenCalled();
   });
 
+  it('mounts again after a captured terminal state and re-fires callbacks', async () => {
+    createContainer('slot');
+    const onReady = vi.fn();
+    const onPaymentCaptured = vi.fn();
+    const applePay = createTransakApplePay({
+      session: { uiModuleUrl: UI_MODULE_URL },
+      onReady,
+      onPaymentCaptured,
+    });
+
+    await applePay.mount('slot');
+    postMfeMessage(getMountedIframe(), { event_id: APPLE_PAY_EVENT.READY });
+    postMfeMessage(getMountedIframe(), {
+      event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
+      data: { requestId: 'req_first' },
+    });
+
+    applePay.unmount();
+    expect(getMountedIframe()).toBeNull();
+
+    await applePay.mount('slot');
+    postMfeMessage(getMountedIframe(), { event_id: APPLE_PAY_EVENT.READY });
+    postMfeMessage(getMountedIframe(), {
+      event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
+      data: { requestId: 'req_second' },
+    });
+
+    expect(onReady).toHaveBeenCalledTimes(2);
+    expect(onPaymentCaptured).toHaveBeenCalledTimes(2);
+    expect(onPaymentCaptured).toHaveBeenNthCalledWith(2, { requestId: 'req_second' });
+  });
+
   it('routes error events through onError', async () => {
     createContainer('slot');
     const onReady = vi.fn();
@@ -191,12 +210,9 @@ describe('createTransakApplePay', () => {
     postMfeMessage(iframe, { event_id: APPLE_PAY_EVENT.READY });
     postMfeMessage(iframe, {
       event_id: APPLE_PAY_EVENT.PAYMENT_ERROR,
-      data: { code: 'SESSION_EXPIRED', message: 'expired' },
+      data: { code: 'PAYMENT_CAPTURE_FAILED' },
     });
 
-    expect(onError).toHaveBeenCalledWith({
-      code: 'SESSION_EXPIRED',
-      message: 'expired',
-    });
+    expect(onError).toHaveBeenCalledWith({ code: 'PAYMENT_CAPTURE_FAILED' });
   });
 });

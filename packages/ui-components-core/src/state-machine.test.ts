@@ -62,13 +62,12 @@ describe('state machine', () => {
     machine.apply({ type: 'mount' });
     machine.apply({
       type: 'error',
-      payload: { code: 'IFRAME_LOAD_FAILED', message: 'boom' },
+      payload: { code: 'IFRAME_LOAD_FAILED' },
     });
 
     expect(machine.getState()).toBe(SDK_STATE.ERRORED);
     expect(callbacks.onError).toHaveBeenCalledWith({
       code: 'IFRAME_LOAD_FAILED',
-      message: 'boom',
     });
   });
 
@@ -97,6 +96,42 @@ describe('state machine', () => {
     expect(callbacks.onReady).not.toHaveBeenCalled();
     expect(callbacks.onError).not.toHaveBeenCalled();
     expect(callbacks.onPaymentCaptured).not.toHaveBeenCalled();
+  });
+
+  it('unmounts from captured back to idle and allows a fresh mount cycle', () => {
+    const callbacks = buildCallbacks();
+    const machine = createStateMachine(() => callbacks);
+
+    machine.apply({ type: 'mount' });
+    machine.apply({ type: 'ready' });
+    machine.apply({ type: 'captured', payload: { requestId: 'req_1' } });
+    expect(machine.getState()).toBe(SDK_STATE.CAPTURED);
+
+    machine.apply({ type: 'unmount' });
+    expect(machine.getState()).toBe(SDK_STATE.IDLE);
+
+    machine.apply({ type: 'mount' });
+    machine.apply({ type: 'ready' });
+    machine.apply({ type: 'captured', payload: { requestId: 'req_2' } });
+
+    expect(machine.getState()).toBe(SDK_STATE.CAPTURED);
+    expect(callbacks.onPaymentCaptured).toHaveBeenCalledTimes(2);
+    expect(callbacks.onPaymentCaptured).toHaveBeenNthCalledWith(2, { requestId: 'req_2' });
+  });
+
+  it('unmounts from errored back to idle and allows a fresh mount cycle', () => {
+    const callbacks = buildCallbacks();
+    const machine = createStateMachine(() => callbacks);
+
+    machine.apply({ type: 'mount' });
+    machine.apply({ type: 'error', payload: { code: 'IFRAME_LOAD_FAILED' } });
+    expect(machine.getState()).toBe(SDK_STATE.ERRORED);
+
+    machine.apply({ type: 'unmount' });
+    expect(machine.getState()).toBe(SDK_STATE.IDLE);
+
+    machine.apply({ type: 'mount' });
+    expect(machine.getState()).toBe(SDK_STATE.MOUNTED);
   });
 
   it('reads callbacks lazily, so later-assigned callbacks still fire', () => {

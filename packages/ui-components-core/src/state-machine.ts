@@ -27,6 +27,8 @@ const TERMINAL_STATES = new Set<SdkState>([SDK_STATE.CAPTURED, SDK_STATE.ERRORED
 const isTerminal = (state: SdkState) => TERMINAL_STATES.has(state);
 
 const nextState = (current: SdkState, transition: SdkTransition): SdkState | null => {
+  if (transition.type === 'unmount') return SDK_STATE.IDLE;
+
   if (isTerminal(current)) return null;
 
   switch (transition.type) {
@@ -38,8 +40,6 @@ const nextState = (current: SdkState, transition: SdkTransition): SdkState | nul
       return current === SDK_STATE.READY ? SDK_STATE.CAPTURED : null;
     case 'error':
       return SDK_STATE.ERRORED;
-    case 'unmount':
-      return SDK_STATE.IDLE;
     default:
       return null;
   }
