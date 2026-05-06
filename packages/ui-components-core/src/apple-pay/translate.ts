@@ -4,7 +4,7 @@ import type { ApplePayError } from './types';
 
 export type TranslatedApplePayEvent =
   | { type: 'ready' }
-  | { type: 'captured'; payload: { requestId: string } }
+  | { type: 'success'; payload: { requestId: string } }
   | { type: 'error'; payload: ApplePayError };
 
 const isApplePayMessage = (value: unknown): value is ApplePayMessage => {
@@ -25,15 +25,15 @@ export const translateApplePayEvent = (raw: unknown): TranslatedApplePayEvent | 
     case APPLE_PAY_EVENT.READY:
       return { type: 'ready' };
 
-    case APPLE_PAY_EVENT.PAYMENT_CAPTURED: {
+    case APPLE_PAY_EVENT.SUCCESS: {
       const requestId = raw.data?.requestId;
 
       if (typeof requestId !== 'string' || requestId.length === 0) return null;
 
-      return { type: 'captured', payload: { requestId } };
+      return { type: 'success', payload: { requestId } };
     }
 
-    case APPLE_PAY_EVENT.PAYMENT_ERROR: {
+    case APPLE_PAY_EVENT.ERROR: {
       const code = typeof raw.data?.code === 'string' ? raw.data.code : '';
 
       return { type: 'error', payload: { code } };

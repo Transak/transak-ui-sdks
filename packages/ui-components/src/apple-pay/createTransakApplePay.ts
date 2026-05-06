@@ -23,7 +23,7 @@ const createIframe = (src: string): HTMLIFrameElement => {
 export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay => {
   const callbacks: ApplePayCallbacks = {
     onReady: options.onReady,
-    onPaymentCaptured: options.onPaymentCaptured,
+    onSuccess: options.onSuccess,
     onError: options.onError,
   };
 
@@ -57,7 +57,7 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
 
   // eslint-disable-next-line @typescript-eslint/require-await
   const mount = async (containerId: string): Promise<void> => {
-    if (!options.session || typeof options.session.uiModuleUrl !== 'string' || options.session.uiModuleUrl.length === 0) {
+    if (!options.session || typeof options.session.url !== 'string' || options.session.url.length === 0) {
       raiseError('INVALID_OPTIONS');
 
       return;
@@ -66,7 +66,7 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
     let expectedOrigin: string;
 
     try {
-      expectedOrigin = expectedOriginOf(options.session.uiModuleUrl);
+      expectedOrigin = expectedOriginOf(options.session.url);
     } catch {
       raiseError('INVALID_OPTIONS');
 
@@ -87,7 +87,7 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
       return;
     }
 
-    iframe = createIframe(options.session.uiModuleUrl);
+    iframe = createIframe(options.session.url);
 
     loadTimeoutId = setTimeout(() => {
       loadTimeoutId = null;

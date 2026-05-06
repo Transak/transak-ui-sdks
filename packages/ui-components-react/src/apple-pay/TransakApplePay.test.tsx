@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe('<TransakApplePay>', () => {
   it('renders a container div and mounts an iframe with the session url', () => {
-    render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
+    render(<TransakApplePay session={{ url: UI_MODULE_URL }} />);
 
     const iframe = findIframe();
 
@@ -43,7 +43,7 @@ describe('<TransakApplePay>', () => {
 
     render(
       <TransakApplePay
-        session={{ uiModuleUrl: UI_MODULE_URL }}
+        session={{ url: UI_MODULE_URL }}
         onReady={onReady}
       />,
     );
@@ -57,7 +57,7 @@ describe('<TransakApplePay>', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(
       <TransakApplePay
-        session={{ uiModuleUrl: UI_MODULE_URL }}
+        session={{ url: UI_MODULE_URL }}
         onReady={firstOnReady}
       />,
     );
@@ -68,7 +68,7 @@ describe('<TransakApplePay>', () => {
 
     rerender(
       <TransakApplePay
-        session={{ uiModuleUrl: UI_MODULE_URL }}
+        session={{ url: UI_MODULE_URL }}
         onReady={secondOnReady}
       />,
     );
@@ -84,7 +84,7 @@ describe('<TransakApplePay>', () => {
   });
 
   it('remounts when session changes', () => {
-    const { rerender } = render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
+    const { rerender } = render(<TransakApplePay session={{ url: UI_MODULE_URL }} />);
 
     const firstIframe = findIframe();
 
@@ -92,7 +92,7 @@ describe('<TransakApplePay>', () => {
 
     const nextUrl = 'https://apple-pay-local.transak.com:5020/?sessionId=xyz';
 
-    rerender(<TransakApplePay session={{ uiModuleUrl: nextUrl }} />);
+    rerender(<TransakApplePay session={{ url: nextUrl }} />);
 
     const secondIframe = findIframe();
 
@@ -102,7 +102,7 @@ describe('<TransakApplePay>', () => {
   });
 
   it('unmounting the component removes the iframe', () => {
-    const { unmount } = render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
+    const { unmount } = render(<TransakApplePay session={{ url: UI_MODULE_URL }} />);
 
     unmount();
 

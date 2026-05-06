@@ -4,7 +4,7 @@ export const SDK_STATE = {
   IDLE: 'idle',
   MOUNTED: 'mounted',
   READY: 'ready',
-  CAPTURED: 'captured',
+  SUCCESS: 'success',
   ERRORED: 'errored',
 } as const;
 
@@ -13,7 +13,7 @@ export type SdkState = (typeof SDK_STATE)[keyof typeof SDK_STATE];
 export type SdkTransition =
   | { type: 'mount' }
   | { type: 'ready' }
-  | { type: 'captured'; payload: { requestId: string } }
+  | { type: 'success'; payload: { requestId: string } }
   | { type: 'error'; payload: ApplePayError }
   | { type: 'unmount' };
 
@@ -22,7 +22,7 @@ export type StateMachine = {
   apply: (transition: SdkTransition) => void;
 };
 
-const TERMINAL_STATES = new Set<SdkState>([SDK_STATE.CAPTURED, SDK_STATE.ERRORED]);
+const TERMINAL_STATES = new Set<SdkState>([SDK_STATE.SUCCESS, SDK_STATE.ERRORED]);
 
 const isTerminal = (state: SdkState) => TERMINAL_STATES.has(state);
 
@@ -36,8 +36,8 @@ const nextState = (current: SdkState, transition: SdkTransition): SdkState | nul
       return current === SDK_STATE.IDLE ? SDK_STATE.MOUNTED : null;
     case 'ready':
       return current === SDK_STATE.MOUNTED ? SDK_STATE.READY : null;
-    case 'captured':
-      return current === SDK_STATE.READY ? SDK_STATE.CAPTURED : null;
+    case 'success':
+      return current === SDK_STATE.READY ? SDK_STATE.SUCCESS : null;
     case 'error':
       return SDK_STATE.ERRORED;
     default:
@@ -63,8 +63,8 @@ export const createStateMachine = (getCallbacks: () => ApplePayCallbacks): State
       case 'ready':
         callbacks.onReady?.();
         break;
-      case 'captured':
-        callbacks.onPaymentCaptured?.(transition.payload);
+      case 'success':
+        callbacks.onSuccess?.(transition.payload);
         break;
       case 'error':
         callbacks.onError?.(transition.payload);

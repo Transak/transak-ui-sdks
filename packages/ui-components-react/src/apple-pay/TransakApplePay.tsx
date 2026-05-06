@@ -14,18 +14,18 @@ const nextInstanceId = () => {
   return `transak-apple-pay-${instanceCounter}`;
 };
 
-export function TransakApplePay({ session, onReady, onPaymentCaptured, onError }: TransakApplePayProps) {
+export function TransakApplePay({ session, onReady, onSuccess, onError }: TransakApplePayProps) {
   const idRef = useRef<string | null>(null);
 
   if (idRef.current === null) {
     idRef.current = nextInstanceId();
   }
 
-  const propsRef = useRef({ onReady, onPaymentCaptured, onError });
+  const propsRef = useRef({ onReady, onSuccess, onError });
 
-  propsRef.current = { onReady, onPaymentCaptured, onError };
+  propsRef.current = { onReady, onSuccess, onError };
 
-  const { uiModuleUrl } = session;
+  const { url } = session;
 
   useEffect(() => {
     const id = idRef.current;
@@ -33,9 +33,9 @@ export function TransakApplePay({ session, onReady, onPaymentCaptured, onError }
     if (id === null) return undefined;
 
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl },
+      session: { url },
       onReady: () => propsRef.current.onReady?.(),
-      onPaymentCaptured: (payload) => propsRef.current.onPaymentCaptured?.(payload),
+      onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
       onError: (error) => propsRef.current.onError?.(error),
     });
 
@@ -46,7 +46,7 @@ export function TransakApplePay({ session, onReady, onPaymentCaptured, onError }
     return () => {
       applePay.unmount();
     };
-  }, [uiModuleUrl]);
+  }, [url]);
 
   return (
     <div

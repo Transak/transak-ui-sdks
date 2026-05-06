@@ -19,8 +19,8 @@ afterEach(() => {
 });
 
 describe('<TransakApplePay> (RN)', () => {
-  it('renders a WebView with the session uiModuleUrl', () => {
-    render(<TransakApplePay session={{ uiModuleUrl: UI_MODULE_URL }} />);
+  it('renders a WebView with the session url', () => {
+    render(<TransakApplePay session={{ url: UI_MODULE_URL }} />);
 
     const webview = screen.getByTestId('transak-webview');
 
@@ -32,7 +32,7 @@ describe('<TransakApplePay> (RN)', () => {
 
     render(
       <TransakApplePay
-        session={{ uiModuleUrl: UI_MODULE_URL }}
+        session={{ url: UI_MODULE_URL }}
         onReady={onReady}
       />,
     );
@@ -42,25 +42,25 @@ describe('<TransakApplePay> (RN)', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
-  it('fires onPaymentCaptured with the requestId', () => {
+  it('fires onSuccess with the requestId', () => {
     const onReady = vi.fn();
-    const onPaymentCaptured = vi.fn();
+    const onSuccess = vi.fn();
 
     render(
       <TransakApplePay
-        session={{ uiModuleUrl: UI_MODULE_URL }}
+        session={{ url: UI_MODULE_URL }}
         onReady={onReady}
-        onPaymentCaptured={onPaymentCaptured}
+        onSuccess={onSuccess}
       />,
     );
 
     fire({ event_id: APPLE_PAY_EVENT.READY });
     fire({
-      event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
+      event_id: APPLE_PAY_EVENT.SUCCESS,
       data: { requestId: 'req_7' },
     });
 
-    expect(onPaymentCaptured).toHaveBeenCalledWith({ requestId: 'req_7' });
+    expect(onSuccess).toHaveBeenCalledWith({ requestId: 'req_7' });
   });
 
   it('ignores malformed JSON payloads without throwing', () => {
@@ -68,7 +68,7 @@ describe('<TransakApplePay> (RN)', () => {
 
     render(
       <TransakApplePay
-        session={{ uiModuleUrl: UI_MODULE_URL }}
+        session={{ url: UI_MODULE_URL }}
         onReady={onReady}
       />,
     );
@@ -85,7 +85,7 @@ describe('<TransakApplePay> (RN)', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(
       <TransakApplePay
-        session={{ uiModuleUrl: UI_MODULE_URL }}
+        session={{ url: UI_MODULE_URL }}
         onReady={firstOnReady}
       />,
     );
@@ -94,7 +94,7 @@ describe('<TransakApplePay> (RN)', () => {
 
     rerender(
       <TransakApplePay
-        session={{ uiModuleUrl: UI_MODULE_URL }}
+        session={{ url: UI_MODULE_URL }}
         onReady={secondOnReady}
       />,
     );

@@ -18,19 +18,19 @@ describe('translateApplePayEvent', () => {
     expect(translateApplePayEvent({ event_id: APPLE_PAY_EVENT.READY })).toEqual({ type: 'ready' });
   });
 
-  it('translates a payment-captured event with a requestId', () => {
+  it('translates a success event with a requestId', () => {
     expect(
       translateApplePayEvent({
-        event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
+        event_id: APPLE_PAY_EVENT.SUCCESS,
         data: { requestId: 'req_abc' },
       }),
-    ).toEqual({ type: 'captured', payload: { requestId: 'req_abc' } });
+    ).toEqual({ type: 'success', payload: { requestId: 'req_abc' } });
   });
 
-  it('returns null when payment-captured is missing a requestId', () => {
+  it('returns null when a success event is missing a requestId', () => {
     expect(
       translateApplePayEvent({
-        event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
+        event_id: APPLE_PAY_EVENT.SUCCESS,
         data: {},
       }),
     ).toBeNull();
@@ -39,7 +39,7 @@ describe('translateApplePayEvent', () => {
   it('passes a payment-error code through verbatim', () => {
     expect(
       translateApplePayEvent({
-        event_id: APPLE_PAY_EVENT.PAYMENT_ERROR,
+        event_id: APPLE_PAY_EVENT.ERROR,
         data: { code: 'MERCHANT_VALIDATION_FAILED' },
       }),
     ).toEqual({
@@ -50,7 +50,7 @@ describe('translateApplePayEvent', () => {
 
   it('passes an arbitrary error code through unchanged', () => {
     const result = translateApplePayEvent({
-      event_id: APPLE_PAY_EVENT.PAYMENT_ERROR,
+      event_id: APPLE_PAY_EVENT.ERROR,
       data: { code: 'SOME_FUTURE_CODE_FROM_MFE' },
     });
 
@@ -62,7 +62,7 @@ describe('translateApplePayEvent', () => {
 
   it('falls back to an empty code when payment-error omits one', () => {
     const result = translateApplePayEvent({
-      event_id: APPLE_PAY_EVENT.PAYMENT_ERROR,
+      event_id: APPLE_PAY_EVENT.ERROR,
       data: {},
     });
 

@@ -40,7 +40,7 @@ describe('createTransakApplePay', () => {
   it('inserts an iframe with the session url and allow=payment attribute', async () => {
     createContainer('slot');
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
     });
 
     await applePay.mount('slot');
@@ -57,7 +57,7 @@ describe('createTransakApplePay', () => {
   it('fires onError with INVALID_OPTIONS when the container is missing', async () => {
     const onError = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
       onError,
     });
 
@@ -67,11 +67,11 @@ describe('createTransakApplePay', () => {
     expect(getMountedIframe()).toBeNull();
   });
 
-  it('fires onError with INVALID_OPTIONS when uiModuleUrl is invalid', async () => {
+  it('fires onError with INVALID_OPTIONS when url is invalid', async () => {
     createContainer('slot');
     const onError = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: 'not a url' },
+      session: { url: 'not a url' },
       onError,
     });
 
@@ -84,7 +84,7 @@ describe('createTransakApplePay', () => {
     createContainer('slot');
     const onReady = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
       onReady,
     });
 
@@ -94,14 +94,14 @@ describe('createTransakApplePay', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
-  it('fires onPaymentCaptured with requestId', async () => {
+  it('fires onSuccess with requestId', async () => {
     createContainer('slot');
     const onReady = vi.fn();
-    const onPaymentCaptured = vi.fn();
+    const onSuccess = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
       onReady,
-      onPaymentCaptured,
+      onSuccess,
     });
 
     await applePay.mount('slot');
@@ -109,18 +109,18 @@ describe('createTransakApplePay', () => {
 
     postMfeMessage(iframe, { event_id: APPLE_PAY_EVENT.READY });
     postMfeMessage(iframe, {
-      event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
+      event_id: APPLE_PAY_EVENT.SUCCESS,
       data: { requestId: 'req_42' },
     });
 
-    expect(onPaymentCaptured).toHaveBeenCalledWith({ requestId: 'req_42' });
+    expect(onSuccess).toHaveBeenCalledWith({ requestId: 'req_42' });
   });
 
   it('ignores messages from a different origin', async () => {
     createContainer('slot');
     const onReady = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
       onReady,
     });
 
@@ -134,7 +134,7 @@ describe('createTransakApplePay', () => {
     createContainer('slot');
     const onReady = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
       onReady,
     });
 
@@ -148,7 +148,7 @@ describe('createTransakApplePay', () => {
     createContainer('slot');
     const onReady = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
       onReady,
     });
 
@@ -165,17 +165,17 @@ describe('createTransakApplePay', () => {
   it('mounts again after a captured terminal state and re-fires callbacks', async () => {
     createContainer('slot');
     const onReady = vi.fn();
-    const onPaymentCaptured = vi.fn();
+    const onSuccess = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
       onReady,
-      onPaymentCaptured,
+      onSuccess,
     });
 
     await applePay.mount('slot');
     postMfeMessage(getMountedIframe(), { event_id: APPLE_PAY_EVENT.READY });
     postMfeMessage(getMountedIframe(), {
-      event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
+      event_id: APPLE_PAY_EVENT.SUCCESS,
       data: { requestId: 'req_first' },
     });
 
@@ -185,13 +185,13 @@ describe('createTransakApplePay', () => {
     await applePay.mount('slot');
     postMfeMessage(getMountedIframe(), { event_id: APPLE_PAY_EVENT.READY });
     postMfeMessage(getMountedIframe(), {
-      event_id: APPLE_PAY_EVENT.PAYMENT_CAPTURED,
+      event_id: APPLE_PAY_EVENT.SUCCESS,
       data: { requestId: 'req_second' },
     });
 
     expect(onReady).toHaveBeenCalledTimes(2);
-    expect(onPaymentCaptured).toHaveBeenCalledTimes(2);
-    expect(onPaymentCaptured).toHaveBeenNthCalledWith(2, { requestId: 'req_second' });
+    expect(onSuccess).toHaveBeenCalledTimes(2);
+    expect(onSuccess).toHaveBeenNthCalledWith(2, { requestId: 'req_second' });
   });
 
   it('routes error events through onError', async () => {
@@ -199,7 +199,7 @@ describe('createTransakApplePay', () => {
     const onReady = vi.fn();
     const onError = vi.fn();
     const applePay = createTransakApplePay({
-      session: { uiModuleUrl: UI_MODULE_URL },
+      session: { url: UI_MODULE_URL },
       onReady,
       onError,
     });
@@ -209,7 +209,7 @@ describe('createTransakApplePay', () => {
 
     postMfeMessage(iframe, { event_id: APPLE_PAY_EVENT.READY });
     postMfeMessage(iframe, {
-      event_id: APPLE_PAY_EVENT.PAYMENT_ERROR,
+      event_id: APPLE_PAY_EVENT.ERROR,
       data: { code: 'PAYMENT_CAPTURE_FAILED' },
     });
 

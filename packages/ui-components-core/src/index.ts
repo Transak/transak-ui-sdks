@@ -4,7 +4,7 @@ export type { SdkState, SdkTransition, StateMachine } from './state-machine';
 export { APPLE_PAY_EVENT, translateApplePayEvent } from './apple-pay';
 export type {
   ApplePayCallbacks,
-  ApplePayCapturedPayload,
+  ApplePaySuccessPayload,
   ApplePayError,
   ApplePayEventId,
   ApplePayMessage,

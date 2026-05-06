@@ -1,18 +1,18 @@
 export type ApplePaySession = {
-  uiModuleUrl: string;
+  url: string;
 };
 
 export type ApplePayError = {
   code: string;
 };
 
-export type ApplePayCapturedPayload = {
+export type ApplePaySuccessPayload = {
   requestId: string;
 };
 
 export type ApplePayCallbacks = {
   onReady?: () => void;
-  onPaymentCaptured?: (payload: ApplePayCapturedPayload) => void;
+  onSuccess?: (payload: ApplePaySuccessPayload) => void;
   onError?: (error: ApplePayError) => void;
 };
 

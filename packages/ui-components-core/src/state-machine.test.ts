@@ -6,7 +6,7 @@ import type { ApplePayCallbacks } from './apple-pay/types';
 const buildCallbacks = () => {
   const callbacks: Required<ApplePayCallbacks> = {
     onReady: vi.fn(),
-    onPaymentCaptured: vi.fn(),
+    onSuccess: vi.fn(),
     onError: vi.fn(),
   };
 
@@ -41,16 +41,16 @@ describe('state machine', () => {
     expect(callbacks.onReady).not.toHaveBeenCalled();
   });
 
-  it('transitions ready -> captured and fires onPaymentCaptured with payload', () => {
+  it('transitions ready -> success and fires onSuccess with payload', () => {
     const callbacks = buildCallbacks();
     const machine = createStateMachine(() => callbacks);
 
     machine.apply({ type: 'mount' });
     machine.apply({ type: 'ready' });
-    machine.apply({ type: 'captured', payload: { requestId: 'req_123' } });
+    machine.apply({ type: 'success', payload: { requestId: 'req_123' } });
 
-    expect(machine.getState()).toBe(SDK_STATE.CAPTURED);
-    expect(callbacks.onPaymentCaptured).toHaveBeenCalledWith({
+    expect(machine.getState()).toBe(SDK_STATE.SUCCESS);
+    expect(callbacks.onSuccess).toHaveBeenCalledWith({
       requestId: 'req_123',
     });
   });
@@ -77,12 +77,12 @@ describe('state machine', () => {
 
     machine.apply({ type: 'mount' });
     machine.apply({ type: 'ready' });
-    machine.apply({ type: 'captured', payload: { requestId: 'req_1' } });
-    machine.apply({ type: 'captured', payload: { requestId: 'req_2' } });
+    machine.apply({ type: 'success', payload: { requestId: 'req_1' } });
+    machine.apply({ type: 'success', payload: { requestId: 'req_2' } });
 
-    expect(machine.getState()).toBe(SDK_STATE.CAPTURED);
-    expect(callbacks.onPaymentCaptured).toHaveBeenCalledTimes(1);
-    expect(callbacks.onPaymentCaptured).toHaveBeenCalledWith({ requestId: 'req_1' });
+    expect(machine.getState()).toBe(SDK_STATE.SUCCESS);
+    expect(callbacks.onSuccess).toHaveBeenCalledTimes(1);
+    expect(callbacks.onSuccess).toHaveBeenCalledWith({ requestId: 'req_1' });
   });
 
   it('unmount returns to idle without firing callbacks', () => {
@@ -95,28 +95,28 @@ describe('state machine', () => {
     expect(machine.getState()).toBe(SDK_STATE.IDLE);
     expect(callbacks.onReady).not.toHaveBeenCalled();
     expect(callbacks.onError).not.toHaveBeenCalled();
-    expect(callbacks.onPaymentCaptured).not.toHaveBeenCalled();
+    expect(callbacks.onSuccess).not.toHaveBeenCalled();
   });
 
-  it('unmounts from captured back to idle and allows a fresh mount cycle', () => {
+  it('unmounts from success back to idle and allows a fresh mount cycle', () => {
     const callbacks = buildCallbacks();
     const machine = createStateMachine(() => callbacks);
 
     machine.apply({ type: 'mount' });
     machine.apply({ type: 'ready' });
-    machine.apply({ type: 'captured', payload: { requestId: 'req_1' } });
-    expect(machine.getState()).toBe(SDK_STATE.CAPTURED);
+    machine.apply({ type: 'success', payload: { requestId: 'req_1' } });
+    expect(machine.getState()).toBe(SDK_STATE.SUCCESS);
 
     machine.apply({ type: 'unmount' });
     expect(machine.getState()).toBe(SDK_STATE.IDLE);
 
     machine.apply({ type: 'mount' });
     machine.apply({ type: 'ready' });
-    machine.apply({ type: 'captured', payload: { requestId: 'req_2' } });
+    machine.apply({ type: 'success', payload: { requestId: 'req_2' } });
 
-    expect(machine.getState()).toBe(SDK_STATE.CAPTURED);
-    expect(callbacks.onPaymentCaptured).toHaveBeenCalledTimes(2);
-    expect(callbacks.onPaymentCaptured).toHaveBeenNthCalledWith(2, { requestId: 'req_2' });
+    expect(machine.getState()).toBe(SDK_STATE.SUCCESS);
+    expect(callbacks.onSuccess).toHaveBeenCalledTimes(2);
+    expect(callbacks.onSuccess).toHaveBeenNthCalledWith(2, { requestId: 'req_2' });
   });
 
   it('unmounts from errored back to idle and allows a fresh mount cycle', () => {

@@ -16,19 +16,19 @@ const parse = (data: string): unknown => {
   }
 };
 
-export function TransakApplePay({ session, onReady, onPaymentCaptured, onError }: TransakApplePayProps) {
-  const propsRef = useRef({ onReady, onPaymentCaptured, onError });
+export function TransakApplePay({ session, onReady, onSuccess, onError }: TransakApplePayProps) {
+  const propsRef = useRef({ onReady, onSuccess, onError });
 
-  propsRef.current = { onReady, onPaymentCaptured, onError };
+  propsRef.current = { onReady, onSuccess, onError };
 
   const machine = useMemo(
     () =>
       createStateMachine(() => ({
         onReady: () => propsRef.current.onReady?.(),
-        onPaymentCaptured: (payload) => propsRef.current.onPaymentCaptured?.(payload),
+        onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
         onError: (error) => propsRef.current.onError?.(error),
       })),
-    [session.uiModuleUrl],
+    [session.url],
   );
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export function TransakApplePay({ session, onReady, onPaymentCaptured, onError }
 
   return (
     <WebView
-      source={{ uri: session.uiModuleUrl }}
+      source={{ uri: session.url }}
       onMessage={handleMessage}
     />
   );
