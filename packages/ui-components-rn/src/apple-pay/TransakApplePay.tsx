@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { WebView } from 'react-native-webview';
 import type { WebViewMessageEvent } from 'react-native-webview';
-import { createStateMachine, translateApplePayEvent } from '@transak/ui-components-core';
-import type { ApplePayCallbacks, ApplePaySession } from '@transak/ui-components-core';
+import { buildApplePayUrl, createStateMachine, translateApplePayEvent } from '@transak/ui-components-core';
+import type { ApplePayCallbacks, ApplePayEnvironment } from '@transak/ui-components-core';
 
 export type TransakApplePayProps = ApplePayCallbacks & {
-  session: ApplePaySession;
+  sessionId: string;
+  environment: ApplePayEnvironment;
 };
 
 const parse = (data: string): unknown => {
@@ -16,10 +17,12 @@ const parse = (data: string): unknown => {
   }
 };
 
-export function TransakApplePay({ session, onReady, onSuccess, onError }: TransakApplePayProps) {
+export function TransakApplePay({ sessionId, environment, onReady, onSuccess, onError }: TransakApplePayProps) {
   const propsRef = useRef({ onReady, onSuccess, onError });
 
   propsRef.current = { onReady, onSuccess, onError };
+
+  const uri = useMemo(() => buildApplePayUrl({ sessionId, environment }), [sessionId, environment]);
 
   const machine = useMemo(
     () =>
@@ -28,7 +31,7 @@ export function TransakApplePay({ session, onReady, onSuccess, onError }: Transa
         onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
         onError: (error) => propsRef.current.onError?.(error),
       })),
-    [session.url],
+    [sessionId, environment],
   );
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export function TransakApplePay({ session, onReady, onSuccess, onError }: Transa
 
   return (
     <WebView
-      source={{ uri: session.url }}
+      source={{ uri }}
       onMessage={handleMessage}
     />
   );

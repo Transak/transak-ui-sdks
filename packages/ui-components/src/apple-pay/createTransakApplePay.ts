@@ -1,4 +1,4 @@
-import { createStateMachine, expectedOriginOf, SDK_STATE, translateApplePayEvent } from '@transak/ui-components-core';
+import { buildApplePayUrl, createStateMachine, expectedOriginOf, SDK_STATE, translateApplePayEvent } from '@transak/ui-components-core';
 import type { ApplePayCallbacks, ApplePayOptions } from '@transak/ui-components-core';
 
 export type TransakApplePay = {
@@ -57,16 +57,12 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
 
   // eslint-disable-next-line @typescript-eslint/require-await
   const mount = async (containerId: string): Promise<void> => {
-    if (!options.session || typeof options.session.url !== 'string' || options.session.url.length === 0) {
-      raiseError('INVALID_OPTIONS');
-
-      return;
-    }
-
+    let mfeUrl: string;
     let expectedOrigin: string;
 
     try {
-      expectedOrigin = expectedOriginOf(options.session.url);
+      mfeUrl = buildApplePayUrl({ sessionId: options.sessionId, environment: options.environment });
+      expectedOrigin = expectedOriginOf(mfeUrl);
     } catch {
       raiseError('INVALID_OPTIONS');
 
@@ -87,7 +83,7 @@ export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay
       return;
     }
 
-    iframe = createIframe(options.session.url);
+    iframe = createIframe(mfeUrl);
 
     loadTimeoutId = setTimeout(() => {
       loadTimeoutId = null;

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { createTransakApplePay } from '@transak/ui-components';
-import type { ApplePayCallbacks, ApplePaySession } from '@transak/ui-components-core';
+import type { ApplePayCallbacks, ApplePayEnvironment } from '@transak/ui-components-core';
 
 export type TransakApplePayProps = ApplePayCallbacks & {
-  session: ApplePaySession;
+  sessionId: string;
+  environment: ApplePayEnvironment;
 };
 
 let instanceCounter = 0;
@@ -14,7 +15,7 @@ const nextInstanceId = () => {
   return `transak-apple-pay-${instanceCounter}`;
 };
 
-export function TransakApplePay({ session, onReady, onSuccess, onError }: TransakApplePayProps) {
+export function TransakApplePay({ sessionId, environment, onReady, onSuccess, onError }: TransakApplePayProps) {
   const idRef = useRef<string | null>(null);
 
   if (idRef.current === null) {
@@ -25,15 +26,14 @@ export function TransakApplePay({ session, onReady, onSuccess, onError }: Transa
 
   propsRef.current = { onReady, onSuccess, onError };
 
-  const { url } = session;
-
   useEffect(() => {
     const id = idRef.current;
 
     if (id === null) return undefined;
 
     const applePay = createTransakApplePay({
-      session: { url },
+      sessionId,
+      environment,
       onReady: () => propsRef.current.onReady?.(),
       onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
       onError: (error) => propsRef.current.onError?.(error),
@@ -46,7 +46,7 @@ export function TransakApplePay({ session, onReady, onSuccess, onError }: Transa
     return () => {
       applePay.unmount();
     };
-  }, [url]);
+  }, [sessionId, environment]);
 
   return (
     <div

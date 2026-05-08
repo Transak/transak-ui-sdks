@@ -6,8 +6,10 @@ import { APPLE_PAY_EVENT } from '@transak/ui-components-core';
 
 import { TransakApplePay } from './TransakApplePay';
 
-const UI_MODULE_URL = 'https://apple-pay-local.transak.com:5020/?sessionId=abc';
-const UI_MODULE_ORIGIN = 'https://apple-pay-local.transak.com:5020';
+const SESSION_ID = 'abc';
+const ENVIRONMENT = 'sandbox';
+const UI_MODULE_URL = 'https://apple-pay-stg.transak.com/?sessionId=abc';
+const UI_MODULE_ORIGIN = 'https://apple-pay-stg.transak.com';
 
 const findIframe = () => document.querySelector<HTMLIFrameElement>('iframe[data-transak-ui-module="apple-pay"]');
 
@@ -30,7 +32,12 @@ afterEach(() => {
 
 describe('<TransakApplePay>', () => {
   it('renders a container div and mounts an iframe with the session url', () => {
-    render(<TransakApplePay session={{ url: UI_MODULE_URL }} />);
+    render(
+      <TransakApplePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
 
     const iframe = findIframe();
 
@@ -43,7 +50,8 @@ describe('<TransakApplePay>', () => {
 
     render(
       <TransakApplePay
-        session={{ url: UI_MODULE_URL }}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
         onReady={onReady}
       />,
     );
@@ -57,7 +65,8 @@ describe('<TransakApplePay>', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(
       <TransakApplePay
-        session={{ url: UI_MODULE_URL }}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
         onReady={firstOnReady}
       />,
     );
@@ -68,7 +77,8 @@ describe('<TransakApplePay>', () => {
 
     rerender(
       <TransakApplePay
-        session={{ url: UI_MODULE_URL }}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
         onReady={secondOnReady}
       />,
     );
@@ -84,15 +94,25 @@ describe('<TransakApplePay>', () => {
   });
 
   it('remounts when session changes', () => {
-    const { rerender } = render(<TransakApplePay session={{ url: UI_MODULE_URL }} />);
+    const { rerender } = render(
+      <TransakApplePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
 
     const firstIframe = findIframe();
 
     expect(firstIframe).not.toBeNull();
 
-    const nextUrl = 'https://apple-pay-local.transak.com:5020/?sessionId=xyz';
+    const nextUrl = 'https://apple-pay-stg.transak.com/?sessionId=xyz';
 
-    rerender(<TransakApplePay session={{ url: nextUrl }} />);
+    rerender(
+      <TransakApplePay
+        sessionId="xyz"
+        environment={ENVIRONMENT}
+      />,
+    );
 
     const secondIframe = findIframe();
 
@@ -102,7 +122,12 @@ describe('<TransakApplePay>', () => {
   });
 
   it('unmounting the component removes the iframe', () => {
-    const { unmount } = render(<TransakApplePay session={{ url: UI_MODULE_URL }} />);
+    const { unmount } = render(
+      <TransakApplePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
 
     unmount();
 

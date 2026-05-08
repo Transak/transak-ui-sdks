@@ -6,7 +6,9 @@ import { APPLE_PAY_EVENT } from '@transak/ui-components-core';
 import { fireWebViewMessage } from '#test-setup/webview-mock';
 import { TransakApplePay } from './TransakApplePay';
 
-const UI_MODULE_URL = 'https://apple-pay-local.transak.com:5020/?sessionId=abc';
+const SESSION_ID = 'abc';
+const ENVIRONMENT = 'sandbox';
+const UI_MODULE_URL = 'https://apple-pay-stg.transak.com/?sessionId=abc';
 
 const fire = (data: unknown) => {
   act(() => {
@@ -20,7 +22,12 @@ afterEach(() => {
 
 describe('<TransakApplePay> (RN)', () => {
   it('renders a WebView with the session url', () => {
-    render(<TransakApplePay session={{ url: UI_MODULE_URL }} />);
+    render(
+      <TransakApplePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
 
     const webview = screen.getByTestId('transak-webview');
 
@@ -32,7 +39,8 @@ describe('<TransakApplePay> (RN)', () => {
 
     render(
       <TransakApplePay
-        session={{ url: UI_MODULE_URL }}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
         onReady={onReady}
       />,
     );
@@ -48,7 +56,8 @@ describe('<TransakApplePay> (RN)', () => {
 
     render(
       <TransakApplePay
-        session={{ url: UI_MODULE_URL }}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
         onReady={onReady}
         onSuccess={onSuccess}
       />,
@@ -68,7 +77,8 @@ describe('<TransakApplePay> (RN)', () => {
 
     render(
       <TransakApplePay
-        session={{ url: UI_MODULE_URL }}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
         onReady={onReady}
       />,
     );
@@ -85,7 +95,8 @@ describe('<TransakApplePay> (RN)', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(
       <TransakApplePay
-        session={{ url: UI_MODULE_URL }}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
         onReady={firstOnReady}
       />,
     );
@@ -94,7 +105,8 @@ describe('<TransakApplePay> (RN)', () => {
 
     rerender(
       <TransakApplePay
-        session={{ url: UI_MODULE_URL }}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
         onReady={secondOnReady}
       />,
     );

@@ -4,8 +4,9 @@ import { APPLE_PAY_EVENT } from '@transak/ui-components-core';
 
 import { createTransakApplePay } from './createTransakApplePay';
 
-const UI_MODULE_URL = 'https://apple-pay-local.transak.com:5020/?sessionId=abc';
-const UI_MODULE_ORIGIN = 'https://apple-pay-local.transak.com:5020';
+const SESSION = { sessionId: 'abc', environment: 'sandbox' } as const;
+const UI_MODULE_URL = 'https://apple-pay-stg.transak.com/?sessionId=abc';
+const UI_MODULE_ORIGIN = 'https://apple-pay-stg.transak.com';
 
 const createContainer = (id: string) => {
   const el = document.createElement('div');
@@ -40,7 +41,7 @@ describe('createTransakApplePay', () => {
   it('inserts an iframe with the session url and allow=payment attribute', async () => {
     createContainer('slot');
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
     });
 
     await applePay.mount('slot');
@@ -57,7 +58,7 @@ describe('createTransakApplePay', () => {
   it('fires onError with INVALID_OPTIONS when the container is missing', async () => {
     const onError = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
       onError,
     });
 
@@ -67,11 +68,27 @@ describe('createTransakApplePay', () => {
     expect(getMountedIframe()).toBeNull();
   });
 
-  it('fires onError with INVALID_OPTIONS when url is invalid', async () => {
+  it('fires onError with INVALID_OPTIONS when sessionId is empty', async () => {
     createContainer('slot');
     const onError = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: 'not a url' },
+      sessionId: '',
+      environment: 'sandbox',
+      onError,
+    });
+
+    await applePay.mount('slot');
+
+    expect(onError).toHaveBeenCalledWith({ code: 'INVALID_OPTIONS' });
+  });
+
+  it('fires onError with INVALID_OPTIONS when environment is invalid', async () => {
+    createContainer('slot');
+    const onError = vi.fn();
+    const applePay = createTransakApplePay({
+      sessionId: 'abc',
+      // @ts-expect-error — testing runtime validation of an invalid environment value
+      environment: 'staging',
       onError,
     });
 
@@ -84,7 +101,7 @@ describe('createTransakApplePay', () => {
     createContainer('slot');
     const onReady = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
       onReady,
     });
 
@@ -99,7 +116,7 @@ describe('createTransakApplePay', () => {
     const onReady = vi.fn();
     const onSuccess = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
       onReady,
       onSuccess,
     });
@@ -120,7 +137,7 @@ describe('createTransakApplePay', () => {
     createContainer('slot');
     const onReady = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
       onReady,
     });
 
@@ -134,7 +151,7 @@ describe('createTransakApplePay', () => {
     createContainer('slot');
     const onReady = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
       onReady,
     });
 
@@ -148,7 +165,7 @@ describe('createTransakApplePay', () => {
     createContainer('slot');
     const onReady = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
       onReady,
     });
 
@@ -167,7 +184,7 @@ describe('createTransakApplePay', () => {
     const onReady = vi.fn();
     const onSuccess = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
       onReady,
       onSuccess,
     });
@@ -199,7 +216,7 @@ describe('createTransakApplePay', () => {
     const onReady = vi.fn();
     const onError = vi.fn();
     const applePay = createTransakApplePay({
-      session: { url: UI_MODULE_URL },
+      ...SESSION,
       onReady,
       onError,
     });

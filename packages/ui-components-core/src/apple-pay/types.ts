@@ -1,6 +1,4 @@
-export type ApplePaySession = {
-  url: string;
-};
+export type ApplePayEnvironment = 'sandbox' | 'production';
 
 export type ApplePayError = {
   code: string;
@@ -17,5 +15,6 @@ export type ApplePayCallbacks = {
 };
 
 export type ApplePayOptions = ApplePayCallbacks & {
-  session: ApplePaySession;
+  sessionId: string;
+  environment: ApplePayEnvironment;
 };
