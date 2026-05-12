@@ -7,7 +7,7 @@ import { APPLE_PAY_EVENT } from '@transak/ui-components-core';
 import { TransakApplePay } from './TransakApplePay';
 
 const SESSION_ID = 'abc';
-const ENVIRONMENT = 'sandbox';
+const ENVIRONMENT = 'STAGING';
 const UI_MODULE_URL = 'https://apple-pay-stg.transak.com/?sessionId=abc';
 const UI_MODULE_ORIGIN = 'https://apple-pay-stg.transak.com';
 

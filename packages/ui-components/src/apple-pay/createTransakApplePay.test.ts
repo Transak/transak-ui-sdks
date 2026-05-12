@@ -4,7 +4,7 @@ import { APPLE_PAY_EVENT } from '@transak/ui-components-core';
 
 import { createTransakApplePay } from './createTransakApplePay';
 
-const SESSION = { sessionId: 'abc', environment: 'sandbox' } as const;
+const SESSION = { sessionId: 'abc', environment: 'STAGING' } as const;
 const UI_MODULE_URL = 'https://apple-pay-stg.transak.com/?sessionId=abc';
 const UI_MODULE_ORIGIN = 'https://apple-pay-stg.transak.com';
 
@@ -73,7 +73,7 @@ describe('createTransakApplePay', () => {
     const onError = vi.fn();
     const applePay = createTransakApplePay({
       sessionId: '',
-      environment: 'sandbox',
+      environment: 'STAGING',
       onError,
     });
 

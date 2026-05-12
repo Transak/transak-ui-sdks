@@ -7,7 +7,7 @@ import { fireWebViewMessage } from '#test-setup/webview-mock';
 import { TransakApplePay } from './TransakApplePay';
 
 const SESSION_ID = 'abc';
-const ENVIRONMENT = 'sandbox';
+const ENVIRONMENT = 'STAGING';
 const UI_MODULE_URL = 'https://apple-pay-stg.transak.com/?sessionId=abc';
 
 const fire = (data: unknown) => {

@@ -1,8 +1,8 @@
 import type { ApplePayEnvironment } from './types';
 
 const APPLE_PAY_BASE_URL_BY_ENVIRONMENT: Record<ApplePayEnvironment, string> = {
-  sandbox: 'https://apple-pay-stg.transak.com',
-  production: 'https://apple-pay.transak.com',
+  STAGING: 'https://apple-pay-stg.transak.com',
+  PRODUCTION: 'https://apple-pay.transak.com',
 };
 
 export type BuildApplePayUrlInput = {
@@ -18,7 +18,7 @@ export const buildApplePayUrl = ({ sessionId, environment }: BuildApplePayUrlInp
   const baseUrl = APPLE_PAY_BASE_URL_BY_ENVIRONMENT[environment];
 
   if (typeof baseUrl !== 'string') {
-    throw new Error(`Invalid environment: "${String(environment)}". Expected "sandbox" or "production".`);
+    throw new Error(`Invalid environment: "${String(environment)}". Expected "STAGING" or "PRODUCTION".`);
   }
 
   const url = new URL(baseUrl);

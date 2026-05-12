@@ -1,4 +1,4 @@
-export type ApplePayEnvironment = 'sandbox' | 'production';
+export type ApplePayEnvironment = 'STAGING' | 'PRODUCTION';
 
 export type ApplePayError = {
   code: string;
