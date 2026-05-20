@@ -55,6 +55,7 @@ export function TransakApplePay({ sessionId, environment, onReady, onSuccess, on
     <WebView
       source={{ uri }}
       onMessage={handleMessage}
+      enableApplePay
       style={{ flex: 1, backgroundColor: 'transparent' }}
     />
   );
