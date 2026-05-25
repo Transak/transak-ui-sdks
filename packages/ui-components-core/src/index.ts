@@ -12,6 +12,17 @@ export type {
   ApplePayOptions,
   TranslatedApplePayEvent,
 } from './apple-pay';
+export { GOOGLE_PAY_EVENT, buildGooglePayUrl, translateGooglePayEvent } from './google-pay';
+export type {
+  GooglePayCallbacks,
+  GooglePayEnvironment,
+  GooglePaySuccessPayload,
+  GooglePayError,
+  GooglePayEventId,
+  GooglePayMessage,
+  GooglePayOptions,
+  TranslatedGooglePayEvent,
+} from './google-pay';
 export { CARD_EVENT, CARD_SDK_STATE, buildCardUrl, createCardStateMachine, translateCardEvent } from './cards';
 export type {
   CardCallbacks,

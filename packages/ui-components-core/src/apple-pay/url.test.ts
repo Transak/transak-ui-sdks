@@ -3,6 +3,14 @@ import { describe, it, expect } from 'vitest';
 import { buildApplePayUrl } from './url';
 
 describe('buildApplePayUrl', () => {
+  it('builds the LOCAL url with sessionId as a query param', () => {
+    expect(buildApplePayUrl({ sessionId: 'abc', environment: 'LOCAL' })).toBe('https://apple-pay-local.transak.com:5015/?sessionId=abc');
+  });
+
+  it('builds the DEVELOPMENT url with sessionId as a query param', () => {
+    expect(buildApplePayUrl({ sessionId: 'abc', environment: 'DEVELOPMENT' })).toBe('https://apple-pay-dev.transak.com/?sessionId=abc');
+  });
+
   it('builds the STAGING url with sessionId as a query param', () => {
     expect(buildApplePayUrl({ sessionId: 'abc', environment: 'STAGING' })).toBe('https://apple-pay-stg.transak.com/?sessionId=abc');
   });

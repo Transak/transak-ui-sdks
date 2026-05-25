@@ -1,4 +1,4 @@
-export type CardEnvironment = 'STAGING' | 'PRODUCTION';
+export type CardEnvironment = 'LOCAL' | 'DEVELOPMENT' | 'STAGING' | 'PRODUCTION';
 
 export type CardErrorCode = 'CONFIG_LOAD_FAILED' | 'PAYMENT_CAPTURE_FAILED' | 'INVALID_OPTIONS' | 'IFRAME_LOAD_FAILED' | 'INVALID_STATE';
 

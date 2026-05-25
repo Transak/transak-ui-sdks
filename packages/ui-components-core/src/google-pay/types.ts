@@ -1,0 +1,20 @@
+export type GooglePayEnvironment = 'LOCAL' | 'DEVELOPMENT' | 'STAGING' | 'PRODUCTION';
+
+export type GooglePayError = {
+  code: string;
+};
+
+export type GooglePaySuccessPayload = {
+  requestId: string;
+};
+
+export type GooglePayCallbacks = {
+  onReady?: () => void;
+  onSuccess?: (payload: GooglePaySuccessPayload) => void;
+  onError?: (error: GooglePayError) => void;
+};
+
+export type GooglePayOptions = GooglePayCallbacks & {
+  sessionId: string;
+  environment: GooglePayEnvironment;
+};

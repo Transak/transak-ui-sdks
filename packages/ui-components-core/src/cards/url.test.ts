@@ -3,6 +3,14 @@ import { describe, it, expect } from 'vitest';
 import { buildCardUrl } from './url';
 
 describe('buildCardUrl', () => {
+  it('builds the LOCAL url with sessionId as a query param', () => {
+    expect(buildCardUrl({ sessionId: 'abc', environment: 'LOCAL' })).toBe('https://card-local.transak.com:5015/?sessionId=abc');
+  });
+
+  it('builds the DEVELOPMENT url with sessionId as a query param', () => {
+    expect(buildCardUrl({ sessionId: 'abc', environment: 'DEVELOPMENT' })).toBe('https://card-dev.transak.com/?sessionId=abc');
+  });
+
   it('builds the STAGING url with sessionId as a query param', () => {
     expect(buildCardUrl({ sessionId: 'abc', environment: 'STAGING' })).toBe('https://card-stg.transak.com/?sessionId=abc');
   });
