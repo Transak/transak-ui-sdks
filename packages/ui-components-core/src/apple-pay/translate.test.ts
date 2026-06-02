@@ -40,11 +40,11 @@ describe('translateApplePayEvent', () => {
     expect(
       translateApplePayEvent({
         event_id: APPLE_PAY_EVENT.ERROR,
-        data: { code: 'MERCHANT_VALIDATION_FAILED' },
+        data: { code: 'PAYMENT_CAPTURE_FAILED' },
       }),
     ).toEqual({
       type: 'error',
-      payload: { code: 'MERCHANT_VALIDATION_FAILED' },
+      payload: { code: 'PAYMENT_CAPTURE_FAILED' },
     });
   });
 

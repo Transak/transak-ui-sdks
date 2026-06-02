@@ -1,5 +1,5 @@
 /* eslint-disable testing-library/no-node-access */
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render } from '@testing-library/react';
 
 import { APPLE_PAY_EVENT } from '@transak/ui-components-core';
@@ -10,6 +10,7 @@ const SESSION_ID = 'abc';
 const ENVIRONMENT = 'STAGING';
 const UI_MODULE_URL = 'https://apple-pay-stg.transak.com/?sessionId=abc';
 const UI_MODULE_ORIGIN = 'https://apple-pay-stg.transak.com';
+const SAFARI_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15';
 
 const findIframe = () => document.querySelector<HTMLIFrameElement>('iframe[data-transak-ui-module="apple-pay"]');
 
@@ -26,8 +27,19 @@ const postFromIframe = (data: unknown) => {
   });
 };
 
+let originalUserAgent: string;
+
+beforeEach(() => {
+  originalUserAgent = window.navigator.userAgent;
+  Object.defineProperty(window.navigator, 'userAgent', { value: SAFARI_USER_AGENT, configurable: true });
+
+  (window as unknown as { ApplePaySession?: unknown }).ApplePaySession = function ApplePaySessionStub() {};
+});
+
 afterEach(() => {
   document.body.innerHTML = '';
+  Object.defineProperty(window.navigator, 'userAgent', { value: originalUserAgent, configurable: true });
+  delete (window as unknown as { ApplePaySession?: unknown }).ApplePaySession;
 });
 
 describe('<TransakApplePay>', () => {

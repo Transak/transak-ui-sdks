@@ -1,3 +1,4 @@
+import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import type { ReactNode } from 'react';
 
 type WebViewMessageEvent = {
@@ -11,7 +12,12 @@ type WebViewProps = {
   children?: ReactNode;
 };
 
+type WebViewHandle = {
+  postMessage: (data: string) => void;
+};
+
 const REGISTRY = new Map<string, (event: WebViewMessageEvent) => void>();
+const POSTED_MESSAGES = new Map<string, string[]>();
 
 export const fireWebViewMessage = (testId: string, data: string) => {
   const handler = REGISTRY.get(testId);
@@ -20,15 +26,36 @@ export const fireWebViewMessage = (testId: string, data: string) => {
 };
 
 export const webviewTestIds = () => Array.from(REGISTRY.keys());
+export const getWebViewPostedMessages = (testId: string) => POSTED_MESSAGES.get(testId) ?? [];
 
-export function WebView({ source, onMessage, testID, children }: WebViewProps) {
+export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView({ source, onMessage, testID, children }, ref) {
   const testId = testID ?? 'transak-webview';
 
-  if (onMessage) {
-    REGISTRY.set(testId, onMessage);
-  } else {
-    REGISTRY.delete(testId);
-  }
+  useEffect(() => {
+    if (onMessage) {
+      REGISTRY.set(testId, onMessage);
+    } else {
+      REGISTRY.delete(testId);
+    }
+
+    return () => {
+      REGISTRY.delete(testId);
+      POSTED_MESSAGES.delete(testId);
+    };
+  }, [onMessage, testId]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      postMessage: (data: string) => {
+        const messages = POSTED_MESSAGES.get(testId) ?? [];
+
+        messages.push(data);
+        POSTED_MESSAGES.set(testId, messages);
+      },
+    }),
+    [testId],
+  );
 
   return (
     <div
@@ -38,4 +65,4 @@ export function WebView({ source, onMessage, testID, children }: WebViewProps) {
       {children}
     </div>
   );
-}
+});
