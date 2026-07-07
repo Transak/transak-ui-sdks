@@ -76,6 +76,7 @@ export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(function
     <div
       id={idRef.current}
       data-transak-ui-module="card-container"
+      style={{ width: '100%', height: '100%' }}
     />
   );
 });

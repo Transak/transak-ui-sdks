@@ -1,0 +1,62 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { WebView } from 'react-native-webview';
+import type { WebViewMessageEvent } from 'react-native-webview';
+import { buildAchPullUrl, createAchPullStateMachine, translateAchPullEvent } from '@transak/ui-components-core';
+import type { AchPullCallbacks, AchPullEnvironment } from '@transak/ui-components-core';
+
+export type TransakAchPullProps = AchPullCallbacks & {
+  sessionId: string;
+  environment: AchPullEnvironment;
+};
+
+const parse = (data: string): unknown => {
+  try {
+    return JSON.parse(data);
+  } catch {
+    return null;
+  }
+};
+
+export function TransakAchPull({ sessionId, environment, onReady, onSuccess, onError, onClose }: Readonly<TransakAchPullProps>) {
+  const propsRef = useRef({ onReady, onSuccess, onError, onClose });
+
+  propsRef.current = { onReady, onSuccess, onError, onClose };
+
+  const uri = useMemo(() => buildAchPullUrl({ sessionId, environment }), [sessionId, environment]);
+
+  const machine = useMemo(
+    () =>
+      createAchPullStateMachine(() => ({
+        onReady: () => propsRef.current.onReady?.(),
+        onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
+        onError: (error) => propsRef.current.onError?.(error),
+        onClose: () => propsRef.current.onClose?.(),
+      })),
+    [sessionId, environment],
+  );
+
+  useEffect(() => {
+    machine.apply({ type: 'mount' });
+
+    return () => {
+      machine.apply({ type: 'unmount' });
+    };
+  }, [machine]);
+
+  const handleMessage = (event: WebViewMessageEvent) => {
+    const parsed = parse(event.nativeEvent.data);
+    const translated = translateAchPullEvent(parsed);
+
+    if (translated === null) return;
+
+    machine.apply(translated);
+  };
+
+  return (
+    <WebView
+      source={{ uri }}
+      onMessage={handleMessage}
+      style={{ flex: 1, backgroundColor: 'transparent' }}
+    />
+  );
+}
