@@ -6,3 +6,5 @@ export { createTransakCard } from './cards';
 export type { TransakCard } from './cards';
 export { createTransakAchPull } from './ach-pull';
 export type { TransakAchPull } from './ach-pull';
+export { createTransakKyc } from './kyc';
+export type { TransakKyc } from './kyc';

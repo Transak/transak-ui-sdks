@@ -40,6 +40,23 @@ export type {
   CardSuccessPayload,
   TranslatedCardEvent,
 } from './cards';
+export { KYC_EVENT, KYC_SDK_STATE, buildKycUrl, createKycStateMachine, translateKycEvent } from './kyc';
+export type {
+  KycCallbacks,
+  KycEnvironment,
+  KycError,
+  KycErrorCode,
+  KycEventId,
+  KycFlowState,
+  KycMessage,
+  KycOptions,
+  KycSdkState,
+  KycSdkTransition,
+  KycStateMachine,
+  KycStatus,
+  KycSuccessPayload,
+  TranslatedKycEvent,
+} from './kyc';
 export { ACH_PULL_EVENT, ACH_PULL_SDK_STATE, buildAchPullUrl, createAchPullStateMachine, translateAchPullEvent } from './ach-pull';
 export type {
   AchPullCallbacks,
