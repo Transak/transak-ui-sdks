@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       'react-native-webview': path.resolve(__dirname, 'src/test-setup/webview-mock.tsx'),
+      'react-native': path.resolve(__dirname, 'src/test-setup/react-native-mock.ts'),
     },
   },
   test: {

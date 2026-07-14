@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { Linking } from 'react-native';
 import { WebView } from 'react-native-webview';
-import type { WebViewMessageEvent } from 'react-native-webview';
+import type { WebViewMessageEvent, WebViewProps } from 'react-native-webview';
 import { buildAchPullUrl, createAchPullStateMachine, translateAchPullEvent } from '@transak/ui-components-core';
 import type { AchPullCallbacks, AchPullEnvironment } from '@transak/ui-components-core';
+
+type WebViewOpenWindowEvent = Parameters<NonNullable<WebViewProps['onOpenWindow']>>[0];
 
 export type TransakAchPullProps = AchPullCallbacks & {
   sessionId: string;
@@ -52,10 +55,19 @@ export function TransakAchPull({ sessionId, environment, onReady, onSuccess, onE
     machine.apply(translated);
   };
 
+  const handleOpenWindow = (event: WebViewOpenWindowEvent) => {
+    const { targetUrl } = event.nativeEvent;
+
+    Linking.openURL(targetUrl).catch(() => {
+      propsRef.current.onError?.({ code: 'OAUTH_LAUNCH_FAILED' });
+    });
+  };
+
   return (
     <WebView
       source={{ uri }}
       onMessage={handleMessage}
+      onOpenWindow={handleOpenWindow}
       style={{ flex: 1, backgroundColor: 'transparent' }}
     />
   );
