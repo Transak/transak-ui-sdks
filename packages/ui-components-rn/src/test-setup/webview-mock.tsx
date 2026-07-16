@@ -5,9 +5,14 @@ type WebViewMessageEvent = {
   nativeEvent: { data: string };
 };
 
+type WebViewOpenWindowEvent = {
+  nativeEvent: { targetUrl: string };
+};
+
 type WebViewProps = {
   source?: { uri?: string };
   onMessage?: (event: WebViewMessageEvent) => void;
+  onOpenWindow?: (event: WebViewOpenWindowEvent) => void;
   testID?: string;
   children?: ReactNode;
 };
@@ -17,6 +22,7 @@ type WebViewHandle = {
 };
 
 const REGISTRY = new Map<string, (event: WebViewMessageEvent) => void>();
+const OPEN_WINDOW_REGISTRY = new Map<string, (event: WebViewOpenWindowEvent) => void>();
 const POSTED_MESSAGES = new Map<string, string[]>();
 
 export const fireWebViewMessage = (testId: string, data: string) => {
@@ -25,10 +31,16 @@ export const fireWebViewMessage = (testId: string, data: string) => {
   if (handler) handler({ nativeEvent: { data } });
 };
 
+export const fireWebViewOpenWindow = (testId: string, targetUrl: string) => {
+  const handler = OPEN_WINDOW_REGISTRY.get(testId);
+
+  if (handler) handler({ nativeEvent: { targetUrl } });
+};
+
 export const webviewTestIds = () => Array.from(REGISTRY.keys());
 export const getWebViewPostedMessages = (testId: string) => POSTED_MESSAGES.get(testId) ?? [];
 
-export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView({ source, onMessage, testID, children }, ref) {
+export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView({ source, onMessage, onOpenWindow, testID, children }, ref) {
   const testId = testID ?? 'transak-webview';
 
   useEffect(() => {
@@ -38,11 +50,18 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
       REGISTRY.delete(testId);
     }
 
+    if (onOpenWindow) {
+      OPEN_WINDOW_REGISTRY.set(testId, onOpenWindow);
+    } else {
+      OPEN_WINDOW_REGISTRY.delete(testId);
+    }
+
     return () => {
       REGISTRY.delete(testId);
+      OPEN_WINDOW_REGISTRY.delete(testId);
       POSTED_MESSAGES.delete(testId);
     };
-  }, [onMessage, testId]);
+  }, [onMessage, onOpenWindow, testId]);
 
   useImperativeHandle(
     ref,

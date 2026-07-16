@@ -3,12 +3,16 @@ import { act, render, screen } from '@testing-library/react';
 
 import { ACH_PULL_EVENT } from '@transak/ui-components-core';
 
-import { fireWebViewMessage } from '#test-setup/webview-mock';
+import { fireWebViewMessage, fireWebViewOpenWindow } from '#test-setup/webview-mock';
+import { emitUrl } from '#test-setup/react-native-mock';
+import { openBrowserAsync, dismissBrowser } from '#test-setup/expo-web-browser-mock';
 import { TransakAchPull } from './TransakAchPull';
 
 const SESSION_ID = 'abc';
 const ENVIRONMENT = 'STAGING';
 const UI_MODULE_URL = 'https://ach-pull-stg.transak.com/?sessionId=abc';
+const OAUTH_URL = 'https://bank.example/oauth';
+const REDIRECT_URL = 'transaktest://ach-pull-return';
 
 const fire = (data: unknown) => {
   act(() => {
@@ -108,6 +112,37 @@ describe('<TransakAchPull> (RN)', () => {
       });
     }).not.toThrow();
     expect(onReady).not.toHaveBeenCalled();
+  });
+
+  it('opens the OAuth target in the in-app browser when the WebView requests a new window', () => {
+    render(
+      <TransakAchPull
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
+
+    act(() => {
+      fireWebViewOpenWindow('transak-webview', OAUTH_URL);
+    });
+
+    expect(openBrowserAsync).toHaveBeenCalledTimes(1);
+    expect(openBrowserAsync.mock.calls[0][0]).toBe(OAUTH_URL);
+  });
+
+  it('dismisses the in-app browser when the return deeplink fires', () => {
+    render(
+      <TransakAchPull
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
+
+    act(() => {
+      emitUrl(`${REDIRECT_URL}?connectionId=conn_1`);
+    });
+
+    expect(dismissBrowser).toHaveBeenCalledTimes(1);
   });
 
   it('uses the latest callback after a re-render', () => {

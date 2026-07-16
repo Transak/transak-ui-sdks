@@ -1,6 +1,6 @@
 {
   "name": "@transak/ui-components-rn",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "React Native components for embedding Transak UI modules via WebView.",
   "type": "module",
   "main": "./src/index.ts",
@@ -38,11 +38,13 @@
     "@transak/ui-components-core": "workspace:*"
   },
   "peerDependencies": {
+    "expo-web-browser": ">=13.0.0",
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
     "react-native": ">=0.70",
     "react-native-webview": ">=11"
   },
   "devDependencies": {
+    "expo-web-browser": "^13.0.0",
     "react-native": "0.74.5",
     "react-native-webview": "13.12.0",
     "tsup": "^8.3.5"

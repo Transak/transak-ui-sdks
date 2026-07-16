@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Linking } from 'react-native';
+import { openBrowserAsync, dismissBrowser } from 'expo-web-browser';
 import { WebView } from 'react-native-webview';
 import type { WebViewMessageEvent, WebViewProps } from 'react-native-webview';
 import { buildAchPullUrl, createAchPullStateMachine, translateAchPullEvent } from '@transak/ui-components-core';
@@ -17,6 +18,14 @@ const parse = (data: string): unknown => {
     return JSON.parse(data);
   } catch {
     return null;
+  }
+};
+
+const openExternalUrl = async (url: string): Promise<void> => {
+  try {
+    await openBrowserAsync(url);
+  } catch {
+    await Linking.openURL(url);
   }
 };
 
@@ -46,6 +55,16 @@ export function TransakAchPull({ sessionId, environment, onReady, onSuccess, onE
     };
   }, [machine]);
 
+  useEffect(() => {
+    const subscription = Linking.addEventListener('url', () => {
+      dismissBrowser();
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
   const handleMessage = (event: WebViewMessageEvent) => {
     const parsed = parse(event.nativeEvent.data);
     const translated = translateAchPullEvent(parsed);
@@ -58,7 +77,7 @@ export function TransakAchPull({ sessionId, environment, onReady, onSuccess, onE
   const handleOpenWindow = (event: WebViewOpenWindowEvent) => {
     const { targetUrl } = event.nativeEvent;
 
-    Linking.openURL(targetUrl).catch(() => {
+    openExternalUrl(targetUrl).catch(() => {
       propsRef.current.onError?.({ code: 'OAUTH_LAUNCH_FAILED' });
     });
   };
