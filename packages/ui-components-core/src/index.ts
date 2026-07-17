@@ -54,7 +54,7 @@ export type {
   KycSdkTransition,
   KycStateMachine,
   KycStatus,
-  KycSuccessPayload,
+  KycSubmittedPayload,
   TranslatedKycEvent,
 } from './kyc';
 export { ACH_PULL_EVENT, ACH_PULL_SDK_STATE, buildAchPullUrl, createAchPullStateMachine, translateAchPullEvent } from './ach-pull';

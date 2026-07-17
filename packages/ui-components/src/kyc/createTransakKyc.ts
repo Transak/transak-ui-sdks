@@ -26,7 +26,7 @@ export const createTransakKyc = (options: KycOptions): TransakKyc => {
   const callbacks: KycCallbacks = {
     onReady: options.onReady,
     onStateChange: options.onStateChange,
-    onSuccess: options.onSuccess,
+    onSubmitted: options.onSubmitted,
     onError: options.onError,
   };
 

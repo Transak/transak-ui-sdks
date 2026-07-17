@@ -9,9 +9,6 @@ const UI_MODULE_URL = 'https://kyc-stg.transak.com/?sessionId=abc';
 const UI_MODULE_ORIGIN = 'https://kyc-stg.transak.com';
 
 const FLOW_STATE = {
-  formId: 'personalDetails',
-  step: 1,
-  totalSteps: 3,
   canGoBack: false,
   canGoNext: true,
   isSubmitting: false,
@@ -136,18 +133,18 @@ describe('createTransakKyc', () => {
     expect(onStateChange).toHaveBeenCalledWith(FLOW_STATE);
   });
 
-  it('fires onSuccess with the kyc status', async () => {
+  it('fires onSubmitted with the kyc status', async () => {
     createContainer('slot');
-    const onSuccess = vi.fn();
-    const kyc = createTransakKyc({ ...SESSION, onSuccess });
+    const onSubmitted = vi.fn();
+    const kyc = createTransakKyc({ ...SESSION, onSubmitted });
 
     await kyc.mount('slot');
     const iframe = getMountedIframe();
 
     postMfeMessage(iframe, { event_id: KYC_EVENT.READY });
-    postMfeMessage(iframe, { event_id: KYC_EVENT.SUCCESS, data: { kycStatus: 'SUBMITTED' } });
+    postMfeMessage(iframe, { event_id: KYC_EVENT.SUBMITTED, data: { kycStatus: 'SUBMITTED' } });
 
-    expect(onSuccess).toHaveBeenCalledWith({ kycStatus: 'SUBMITTED' });
+    expect(onSubmitted).toHaveBeenCalledWith({ kycStatus: 'SUBMITTED' });
   });
 
   it('ignores messages from a different origin', async () => {

@@ -12,9 +12,6 @@ const ENVIRONMENT = 'STAGING';
 const UI_MODULE_URL = 'https://kyc-stg.transak.com/?sessionId=abc';
 
 const FLOW_STATE = {
-  formId: 'personalDetails',
-  step: 1,
-  totalSteps: 3,
   canGoBack: false,
   canGoNext: true,
   isSubmitting: false,
@@ -79,23 +76,23 @@ describe('<TransakKyc> (RN)', () => {
     expect(onStateChange).toHaveBeenCalledWith(FLOW_STATE);
   });
 
-  it('fires onSuccess with the kyc status', () => {
+  it('fires onSubmitted with the kyc status', () => {
     const onReady = vi.fn();
-    const onSuccess = vi.fn();
+    const onSubmitted = vi.fn();
 
     render(
       <TransakKyc
         sessionId={SESSION_ID}
         environment={ENVIRONMENT}
         onReady={onReady}
-        onSuccess={onSuccess}
+        onSubmitted={onSubmitted}
       />,
     );
 
     fire({ event_id: KYC_EVENT.READY });
-    fire({ event_id: KYC_EVENT.SUCCESS, data: { kycStatus: 'APPROVED' } });
+    fire({ event_id: KYC_EVENT.SUBMITTED, data: { kycStatus: 'APPROVED' } });
 
-    expect(onSuccess).toHaveBeenCalledWith({ kycStatus: 'APPROVED' });
+    expect(onSubmitted).toHaveBeenCalledWith({ kycStatus: 'APPROVED' });
   });
 
   it('fires onError with error payload', () => {

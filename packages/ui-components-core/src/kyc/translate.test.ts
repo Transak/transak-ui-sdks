@@ -4,9 +4,6 @@ import { KYC_EVENT } from './events';
 import { translateKycEvent } from './translate';
 
 const FLOW_STATE = {
-  formId: 'personalDetails',
-  step: 1,
-  totalSteps: 3,
   canGoBack: false,
   canGoNext: true,
   isSubmitting: false,
@@ -39,15 +36,15 @@ describe('translateKycEvent', () => {
     });
   });
 
-  it('includes the optional cta, heading and hideNativeCta fields when present', () => {
+  it('includes the optional name and hideNativeCta fields when present', () => {
     expect(
       translateKycEvent({
         event_id: KYC_EVENT.STATE_CHANGE,
-        data: { ...FLOW_STATE, primaryCtaLabel: 'Submit', hideNativeCta: true, heading: 'Personal details' },
+        data: { ...FLOW_STATE, hideNativeCta: true, name: 'Personal details' },
       }),
     ).toEqual({
       type: 'state-change',
-      payload: { ...FLOW_STATE, primaryCtaLabel: 'Submit', hideNativeCta: true, heading: 'Personal details' },
+      payload: { ...FLOW_STATE, hideNativeCta: true, name: 'Personal details' },
     });
   });
 
@@ -55,30 +52,30 @@ describe('translateKycEvent', () => {
     expect(
       translateKycEvent({
         event_id: KYC_EVENT.STATE_CHANGE,
-        data: { ...FLOW_STATE, primaryCtaLabel: 42, heading: null },
+        data: { ...FLOW_STATE, name: 42, hideNativeCta: 'nope' },
       }),
     ).toEqual({ type: 'state-change', payload: FLOW_STATE });
   });
 
   it('returns null when a state-change event is missing required fields', () => {
-    expect(translateKycEvent({ event_id: KYC_EVENT.STATE_CHANGE, data: { formId: 'x' } })).toBeNull();
+    expect(translateKycEvent({ event_id: KYC_EVENT.STATE_CHANGE, data: { canGoBack: true } })).toBeNull();
     expect(translateKycEvent({ event_id: KYC_EVENT.STATE_CHANGE, data: {} })).toBeNull();
   });
 
   it('translates a success event and defaults kycStatus to SUBMITTED', () => {
-    expect(translateKycEvent({ event_id: KYC_EVENT.SUCCESS, data: { kycStatus: 'SUBMITTED' } })).toEqual({
-      type: 'success',
+    expect(translateKycEvent({ event_id: KYC_EVENT.SUBMITTED, data: { kycStatus: 'SUBMITTED' } })).toEqual({
+      type: 'submitted',
       payload: { kycStatus: 'SUBMITTED' },
     });
-    expect(translateKycEvent({ event_id: KYC_EVENT.SUCCESS, data: {} })).toEqual({
-      type: 'success',
+    expect(translateKycEvent({ event_id: KYC_EVENT.SUBMITTED, data: {} })).toEqual({
+      type: 'submitted',
       payload: { kycStatus: 'SUBMITTED' },
     });
   });
 
   it('translates a success event with an APPROVED status', () => {
-    expect(translateKycEvent({ event_id: KYC_EVENT.SUCCESS, data: { kycStatus: 'APPROVED' } })).toEqual({
-      type: 'success',
+    expect(translateKycEvent({ event_id: KYC_EVENT.SUBMITTED, data: { kycStatus: 'APPROVED' } })).toEqual({
+      type: 'submitted',
       payload: { kycStatus: 'APPROVED' },
     });
   });

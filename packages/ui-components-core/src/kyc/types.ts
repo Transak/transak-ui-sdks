@@ -3,6 +3,7 @@ export type KycEnvironment = 'LOCAL' | 'DEVELOPMENT' | 'STAGING' | 'PRODUCTION';
 export type KycErrorCode =
   | 'CONFIG_LOAD_FAILED'
   | 'STEP_SUBMIT_FAILED'
+  | 'CAMERA_PERMISSION_DENIED'
   | 'FILE_UPLOAD_FAILED'
   | 'KYC_PROVIDER_UNAVAILABLE'
   | 'INVALID_OPTIONS'
@@ -16,26 +17,22 @@ export type KycError = {
 
 export type KycStatus = 'SUBMITTED' | 'APPROVED';
 
-export type KycSuccessPayload = {
+export type KycSubmittedPayload = {
   kycStatus: KycStatus;
 };
 
 export type KycFlowState = {
-  formId: string;
-  step: number;
-  totalSteps: number;
   canGoBack: boolean;
   canGoNext: boolean;
   isSubmitting: boolean;
-  primaryCtaLabel?: string;
   hideNativeCta?: boolean;
-  heading?: string;
+  name?: string;
 };
 
 export type KycCallbacks = {
   onReady?: () => void;
   onStateChange?: (state: KycFlowState) => void;
-  onSuccess?: (payload: KycSuccessPayload) => void;
+  onSubmitted?: (payload: KycSubmittedPayload) => void;
   onError?: (error: KycError) => void;
 };
 

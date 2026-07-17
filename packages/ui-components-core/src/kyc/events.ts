@@ -1,7 +1,7 @@
 export const KYC_EVENT = {
   READY: 'TRANSAK_KYC_READY',
   STATE_CHANGE: 'TRANSAK_KYC_STATE_CHANGE',
-  SUCCESS: 'TRANSAK_KYC_SUCCESS',
+  SUBMITTED: 'TRANSAK_KYC_SUBMITTED',
   ERROR: 'TRANSAK_KYC_ERROR',
   NEXT: 'TRANSAK_KYC_NEXT',
   BACK: 'TRANSAK_KYC_BACK',
@@ -14,19 +14,15 @@ export type KycMessage =
   | {
       event_id: typeof KYC_EVENT.STATE_CHANGE;
       data: {
-        formId: string;
-        step: number;
-        totalSteps: number;
         canGoBack: boolean;
         canGoNext: boolean;
         isSubmitting: boolean;
-        primaryCtaLabel?: string;
         hideNativeCta?: boolean;
-        heading?: string;
+        name?: string;
       };
     }
   | {
-      event_id: typeof KYC_EVENT.SUCCESS;
+      event_id: typeof KYC_EVENT.SUBMITTED;
       data: { kycStatus: string };
     }
   | {

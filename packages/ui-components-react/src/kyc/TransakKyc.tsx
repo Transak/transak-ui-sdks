@@ -22,7 +22,7 @@ const nextInstanceId = () => {
 };
 
 export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(function TransakKyc(
-  { sessionId, environment, onReady, onStateChange, onSuccess, onError },
+  { sessionId, environment, onReady, onStateChange, onSubmitted, onError },
   ref,
 ) {
   const idRef = useRef<string | null>(null);
@@ -31,9 +31,9 @@ export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(function Tr
     idRef.current = nextInstanceId();
   }
 
-  const propsRef = useRef({ onReady, onStateChange, onSuccess, onError });
+  const propsRef = useRef({ onReady, onStateChange, onSubmitted, onError });
 
-  propsRef.current = { onReady, onStateChange, onSuccess, onError };
+  propsRef.current = { onReady, onStateChange, onSubmitted, onError };
 
   const instanceRef = useRef<TransakKycInstance | null>(null);
 
@@ -60,7 +60,7 @@ export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(function Tr
       environment,
       onReady: () => propsRef.current.onReady?.(),
       onStateChange: (state) => propsRef.current.onStateChange?.(state),
-      onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
+      onSubmitted: (payload) => propsRef.current.onSubmitted?.(payload),
       onError: (error) => propsRef.current.onError?.(error),
     });
 

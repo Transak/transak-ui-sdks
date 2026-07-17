@@ -4,7 +4,7 @@ export const KYC_SDK_STATE = {
   IDLE: 'idle',
   MOUNTED: 'mounted',
   READY: 'ready',
-  SUCCESS: 'success',
+  SUBMITTED: 'submitted',
   ERRORED: 'errored',
 } as const;
 
@@ -14,7 +14,7 @@ export type KycSdkTransition =
   | { type: 'mount' }
   | { type: 'ready' }
   | { type: 'state-change'; payload: KycFlowState }
-  | { type: 'success'; payload: { kycStatus: KycStatus } }
+  | { type: 'submitted'; payload: { kycStatus: KycStatus } }
   | { type: 'error'; payload: KycError }
   | { type: 'unmount' };
 
@@ -23,7 +23,7 @@ export type KycStateMachine = {
   apply: (transition: KycSdkTransition) => void;
 };
 
-const TERMINAL_STATES = new Set<KycSdkState>([KYC_SDK_STATE.SUCCESS, KYC_SDK_STATE.ERRORED]);
+const TERMINAL_STATES = new Set<KycSdkState>([KYC_SDK_STATE.SUBMITTED, KYC_SDK_STATE.ERRORED]);
 
 const isTerminal = (state: KycSdkState) => TERMINAL_STATES.has(state);
 
@@ -39,8 +39,8 @@ const nextState = (current: KycSdkState, transition: KycSdkTransition): KycSdkSt
       return current === KYC_SDK_STATE.MOUNTED ? KYC_SDK_STATE.READY : null;
     case 'state-change':
       return current === KYC_SDK_STATE.READY ? KYC_SDK_STATE.READY : null;
-    case 'success':
-      return current === KYC_SDK_STATE.READY ? KYC_SDK_STATE.SUCCESS : null;
+    case 'submitted':
+      return current === KYC_SDK_STATE.READY ? KYC_SDK_STATE.SUBMITTED : null;
     case 'error':
       return KYC_SDK_STATE.ERRORED;
     default:
@@ -69,8 +69,8 @@ export const createKycStateMachine = (getCallbacks: () => KycCallbacks): KycStat
       case 'state-change':
         callbacks.onStateChange?.(transition.payload);
         break;
-      case 'success':
-        callbacks.onSuccess?.(transition.payload);
+      case 'submitted':
+        callbacks.onSubmitted?.(transition.payload);
         break;
       case 'error':
         callbacks.onError?.(transition.payload);
