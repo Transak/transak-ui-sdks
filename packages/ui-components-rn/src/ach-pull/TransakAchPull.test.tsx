@@ -4,8 +4,8 @@ import { act, render, screen } from '@testing-library/react';
 import { ACH_PULL_EVENT } from '@transak/ui-components-core';
 
 import { fireWebViewMessage, fireWebViewOpenWindow } from '#test-setup/webview-mock';
-import { emitUrl } from '#test-setup/react-native-mock';
-import { openBrowserAsync, dismissBrowser } from '#test-setup/expo-web-browser-mock';
+import { openAuthSessionAsync, openBrowserAsync } from '#test-setup/expo-web-browser-mock';
+import { TRANSAK_INTERNAL_EVENT } from './redirect-url-event';
 import { TransakAchPull } from './TransakAchPull';
 
 const SESSION_ID = 'abc';
@@ -114,7 +114,25 @@ describe('<TransakAchPull> (RN)', () => {
     expect(onReady).not.toHaveBeenCalled();
   });
 
-  it('opens the OAuth target in the in-app browser when the WebView requests a new window', () => {
+  it('opens the OAuth target in an auth session using the redirect url posted by the web layer', () => {
+    render(
+      <TransakAchPull
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
+
+    fire({ event_id: TRANSAK_INTERNAL_EVENT.TRANSAK_ACH_PULL_REDIRECT_URL, data: { redirectURL: REDIRECT_URL } });
+
+    act(() => {
+      fireWebViewOpenWindow('transak-webview', OAUTH_URL);
+    });
+
+    expect(openAuthSessionAsync).toHaveBeenCalledTimes(1);
+    expect(openAuthSessionAsync).toHaveBeenCalledWith(OAUTH_URL, REDIRECT_URL);
+  });
+
+  it('falls back to the in-app browser when the web layer posted no redirect url', () => {
     render(
       <TransakAchPull
         sessionId={SESSION_ID}
@@ -127,22 +145,95 @@ describe('<TransakAchPull> (RN)', () => {
     });
 
     expect(openBrowserAsync).toHaveBeenCalledTimes(1);
-    expect(openBrowserAsync.mock.calls[0][0]).toBe(OAUTH_URL);
+    expect(openBrowserAsync).toHaveBeenCalledWith(OAUTH_URL);
+    expect(openAuthSessionAsync).not.toHaveBeenCalled();
   });
 
-  it('dismisses the in-app browser when the return deeplink fires', () => {
+  it('does not treat the redirect url event as an ACH pull state transition', () => {
+    const onReady = vi.fn();
+
     render(
+      <TransakAchPull
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onReady={onReady}
+      />,
+    );
+
+    fire({ event_id: TRANSAK_INTERNAL_EVENT.TRANSAK_ACH_PULL_REDIRECT_URL, data: { redirectURL: REDIRECT_URL } });
+
+    expect(onReady).not.toHaveBeenCalled();
+  });
+
+  it('discards the stored redirect url when the session changes', () => {
+    const { rerender } = render(
       <TransakAchPull
         sessionId={SESSION_ID}
         environment={ENVIRONMENT}
       />,
     );
 
+    fire({ event_id: TRANSAK_INTERNAL_EVENT.TRANSAK_ACH_PULL_REDIRECT_URL, data: { redirectURL: REDIRECT_URL } });
+
+    rerender(
+      <TransakAchPull
+        sessionId="def"
+        environment={ENVIRONMENT}
+      />,
+    );
+
     act(() => {
-      emitUrl(`${REDIRECT_URL}?connectionId=conn_1`);
+      fireWebViewOpenWindow('transak-webview', OAUTH_URL);
     });
 
-    expect(dismissBrowser).toHaveBeenCalledTimes(1);
+    expect(openBrowserAsync).toHaveBeenCalledWith(OAUTH_URL);
+    expect(openAuthSessionAsync).not.toHaveBeenCalled();
+  });
+
+  it('reports OAUTH_LAUNCH_FAILED when the auth session cannot be opened', async () => {
+    const onError = vi.fn();
+
+    openAuthSessionAsync.mockRejectedValueOnce(new Error('no browser'));
+
+    render(
+      <TransakAchPull
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onError={onError}
+      />,
+    );
+
+    fire({ event_id: TRANSAK_INTERNAL_EVENT.TRANSAK_ACH_PULL_REDIRECT_URL, data: { redirectURL: REDIRECT_URL } });
+
+    act(() => {
+      fireWebViewOpenWindow('transak-webview', OAUTH_URL);
+    });
+
+    await vi.waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({ code: 'OAUTH_LAUNCH_FAILED' });
+    });
+  });
+
+  it('reports OAUTH_LAUNCH_FAILED when the fallback browser cannot be opened', async () => {
+    const onError = vi.fn();
+
+    openBrowserAsync.mockRejectedValueOnce(new Error('no browser'));
+
+    render(
+      <TransakAchPull
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onError={onError}
+      />,
+    );
+
+    act(() => {
+      fireWebViewOpenWindow('transak-webview', OAUTH_URL);
+    });
+
+    await vi.waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({ code: 'OAUTH_LAUNCH_FAILED' });
+    });
   });
 
   it('uses the latest callback after a re-render', () => {

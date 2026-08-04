@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Linking } from 'react-native';
-import { openBrowserAsync, dismissBrowser } from 'expo-web-browser';
+import { openAuthSessionAsync, openBrowserAsync } from 'expo-web-browser';
 import { WebView } from 'react-native-webview';
 import type { WebViewMessageEvent, WebViewProps } from 'react-native-webview';
 import { buildAchPullUrl, createAchPullStateMachine, translateAchPullEvent } from '@transak/ui-components-core';
 import type { AchPullCallbacks, AchPullEnvironment } from '@transak/ui-components-core';
+import { translateRedirectUrlEvent } from './redirect-url-event';
 
 type WebViewOpenWindowEvent = Parameters<NonNullable<WebViewProps['onOpenWindow']>>[0];
 
@@ -21,16 +21,9 @@ const parse = (data: string): unknown => {
   }
 };
 
-const openExternalUrl = async (url: string): Promise<void> => {
-  try {
-    await openBrowserAsync(url);
-  } catch {
-    await Linking.openURL(url);
-  }
-};
-
 export function TransakAchPull({ sessionId, environment, onReady, onSuccess, onError, onClose }: Readonly<TransakAchPullProps>) {
   const propsRef = useRef({ onReady, onSuccess, onError, onClose });
+  const redirectUrlRef = useRef<string | null>(null);
 
   propsRef.current = { onReady, onSuccess, onError, onClose };
 
@@ -56,17 +49,19 @@ export function TransakAchPull({ sessionId, environment, onReady, onSuccess, onE
   }, [machine]);
 
   useEffect(() => {
-    const subscription = Linking.addEventListener('url', () => {
-      dismissBrowser();
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, []);
+    redirectUrlRef.current = null;
+  }, [uri]);
 
   const handleMessage = (event: WebViewMessageEvent) => {
     const parsed = parse(event.nativeEvent.data);
+    const redirectUrl = translateRedirectUrlEvent(parsed);
+
+    if (redirectUrl !== null) {
+      redirectUrlRef.current = redirectUrl;
+
+      return;
+    }
+
     const translated = translateAchPullEvent(parsed);
 
     if (translated === null) return;
@@ -76,8 +71,12 @@ export function TransakAchPull({ sessionId, environment, onReady, onSuccess, onE
 
   const handleOpenWindow = (event: WebViewOpenWindowEvent) => {
     const { targetUrl } = event.nativeEvent;
+    const redirectUrl = redirectUrlRef.current;
 
-    openExternalUrl(targetUrl).catch(() => {
+    // An auth session can never complete without a redirect url.
+    const opened = redirectUrl === null ? openBrowserAsync(targetUrl) : openAuthSessionAsync(targetUrl, redirectUrl);
+
+    opened.catch(() => {
       propsRef.current.onError?.({ code: 'OAUTH_LAUNCH_FAILED' });
     });
   };
