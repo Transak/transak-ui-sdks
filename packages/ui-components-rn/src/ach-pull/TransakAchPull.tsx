@@ -74,7 +74,7 @@ export function TransakAchPull({ sessionId, environment, onReady, onSuccess, onE
     const redirectUrl = redirectUrlRef.current;
 
     // An auth session can never complete without a redirect url.
-    const opened = redirectUrl === null ? openBrowserAsync(targetUrl) : openAuthSessionAsync(targetUrl, redirectUrl);
+    const opened = redirectUrl === null ? openBrowserAsync(targetUrl) : openAuthSessionAsync(targetUrl, redirectUrl, { createTask: false });
 
     opened.catch(() => {
       propsRef.current.onError?.({ code: 'OAUTH_LAUNCH_FAILED' });

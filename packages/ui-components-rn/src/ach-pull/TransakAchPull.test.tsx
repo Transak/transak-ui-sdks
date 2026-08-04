@@ -129,7 +129,7 @@ describe('<TransakAchPull> (RN)', () => {
     });
 
     expect(openAuthSessionAsync).toHaveBeenCalledTimes(1);
-    expect(openAuthSessionAsync).toHaveBeenCalledWith(OAUTH_URL, REDIRECT_URL);
+    expect(openAuthSessionAsync).toHaveBeenCalledWith(OAUTH_URL, REDIRECT_URL, { createTask: false });
   });
 
   it('falls back to the in-app browser when the web layer posted no redirect url', () => {
