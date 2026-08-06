@@ -20,10 +20,7 @@ const nextInstanceId = () => {
   return `transak-card-${instanceCounter}`;
 };
 
-export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(function TransakCard(
-  { sessionId, environment, onReady, onChange, onSuccess, onError },
-  ref,
-) {
+export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(({ sessionId, environment, onReady, onChange, onSuccess, onError }, ref) => {
   const idRef = useRef<string | null>(null);
 
   if (idRef.current === null) {
@@ -80,3 +77,5 @@ export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(function
     />
   );
 });
+
+TransakCard.displayName = 'TransakCard';

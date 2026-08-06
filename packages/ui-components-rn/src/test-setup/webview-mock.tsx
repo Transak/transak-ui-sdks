@@ -40,7 +40,7 @@ export const fireWebViewOpenWindow = (testId: string, targetUrl: string) => {
 export const webviewTestIds = () => Array.from(REGISTRY.keys());
 export const getWebViewPostedMessages = (testId: string) => POSTED_MESSAGES.get(testId) ?? [];
 
-export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView({ source, onMessage, onOpenWindow, testID, children }, ref) {
+export const WebView = forwardRef<WebViewHandle, WebViewProps>(({ source, onMessage, onOpenWindow, testID, children }, ref) => {
   const testId = testID ?? 'transak-webview';
 
   useEffect(() => {
@@ -85,3 +85,5 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
     </div>
   );
 });
+
+WebView.displayName = 'WebView';

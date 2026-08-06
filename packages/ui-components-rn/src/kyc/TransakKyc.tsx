@@ -26,68 +26,69 @@ const parse = (data: string): unknown => {
   }
 };
 
-export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(function TransakKyc(
-  { sessionId, environment, onReady, onStateChange, onSubmitted, onError },
-  ref,
-) {
-  const webViewRef = useRef<WebViewHandle>(null);
-  const propsRef = useRef({ onReady, onStateChange, onSubmitted, onError });
+export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
+  ({ sessionId, environment, onReady, onStateChange, onSubmitted, onError }, ref) => {
+    const webViewRef = useRef<WebViewHandle>(null);
+    const propsRef = useRef({ onReady, onStateChange, onSubmitted, onError });
 
-  propsRef.current = { onReady, onStateChange, onSubmitted, onError };
+    propsRef.current = { onReady, onStateChange, onSubmitted, onError };
 
-  const uri = useMemo(() => buildKycUrl({ sessionId, environment }), [sessionId, environment]);
+    const uri = useMemo(() => buildKycUrl({ sessionId, environment }), [sessionId, environment]);
 
-  const machine = useMemo(
-    () =>
-      createKycStateMachine(() => ({
-        onReady: () => propsRef.current.onReady?.(),
-        onStateChange: (state) => propsRef.current.onStateChange?.(state),
-        onSubmitted: (payload) => propsRef.current.onSubmitted?.(payload),
-        onError: (error) => propsRef.current.onError?.(error),
-      })),
-    [sessionId, environment],
-  );
+    const machine = useMemo(
+      () =>
+        createKycStateMachine(() => ({
+          onReady: () => propsRef.current.onReady?.(),
+          onStateChange: (state) => propsRef.current.onStateChange?.(state),
+          onSubmitted: (payload) => propsRef.current.onSubmitted?.(payload),
+          onError: (error) => propsRef.current.onError?.(error),
+        })),
+      [sessionId, environment],
+    );
 
-  useEffect(() => {
-    machine.apply({ type: 'mount' });
+    useEffect(() => {
+      machine.apply({ type: 'mount' });
 
-    return () => {
-      machine.apply({ type: 'unmount' });
+      return () => {
+        machine.apply({ type: 'unmount' });
+      };
+    }, [machine]);
+
+    const sendCommand = (eventId: typeof KYC_EVENT.NEXT | typeof KYC_EVENT.BACK) => {
+      if (machine.getState() !== KYC_SDK_STATE.READY) {
+        machine.apply({ type: 'error', payload: { code: 'INVALID_STATE' } });
+
+        return;
+      }
+
+      webViewRef.current?.postMessage(JSON.stringify({ event_id: eventId }));
     };
-  }, [machine]);
 
-  const sendCommand = (eventId: typeof KYC_EVENT.NEXT | typeof KYC_EVENT.BACK) => {
-    if (machine.getState() !== KYC_SDK_STATE.READY) {
-      machine.apply({ type: 'error', payload: { code: 'INVALID_STATE' } });
+    useImperativeHandle(ref, () => ({
+      next: () => sendCommand(KYC_EVENT.NEXT),
+      back: () => sendCommand(KYC_EVENT.BACK),
+    }));
 
-      return;
-    }
+    const handleMessage = (event: WebViewMessageEvent) => {
+      const parsed = parse(event.nativeEvent.data);
+      const translated = translateKycEvent(parsed);
 
-    webViewRef.current?.postMessage(JSON.stringify({ event_id: eventId }));
-  };
+      if (translated === null) return;
 
-  useImperativeHandle(ref, () => ({
-    next: () => sendCommand(KYC_EVENT.NEXT),
-    back: () => sendCommand(KYC_EVENT.BACK),
-  }));
+      machine.apply(translated);
+    };
 
-  const handleMessage = (event: WebViewMessageEvent) => {
-    const parsed = parse(event.nativeEvent.data);
-    const translated = translateKycEvent(parsed);
+    return (
+      <WebView
+        ref={webViewRef as React.RefObject<WebView>}
+        source={{ uri }}
+        onMessage={handleMessage}
+        allowsInlineMediaPlayback
+        mediaCapturePermissionGrantType="grant"
+        style={{ flex: 1, backgroundColor: 'transparent' }}
+      />
+    );
+  },
+);
 
-    if (translated === null) return;
-
-    machine.apply(translated);
-  };
-
-  return (
-    <WebView
-      ref={webViewRef as React.RefObject<WebView>}
-      source={{ uri }}
-      onMessage={handleMessage}
-      allowsInlineMediaPlayback
-      mediaCapturePermissionGrantType="grant"
-      style={{ flex: 1, backgroundColor: 'transparent' }}
-    />
-  );
-});
+TransakKyc.displayName = 'TransakKyc';

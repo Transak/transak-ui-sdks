@@ -25,10 +25,7 @@ const parse = (data: string): unknown => {
   }
 };
 
-export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(function TransakCard(
-  { sessionId, environment, onReady, onChange, onSuccess, onError },
-  ref,
-) {
+export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(({ sessionId, environment, onReady, onChange, onSuccess, onError }, ref) => {
   const webViewRef = useRef<WebViewHandle>(null);
   const propsRef = useRef({ onReady, onChange, onSuccess, onError });
 
@@ -85,3 +82,5 @@ export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(function
     />
   );
 });
+
+TransakCard.displayName = 'TransakCard';
