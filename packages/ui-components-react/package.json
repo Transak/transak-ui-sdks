@@ -27,7 +27,10 @@
   },
   "scripts": {
     "build": "tsup",
-    "lint": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "oxlint --fix . && eslint --fix .",
+    "lint:check": "oxlint . && eslint .",
     "check-types": "tsc -b",
     "test": "vitest --run --coverage"
   },

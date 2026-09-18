@@ -4,12 +4,12 @@ Public npm packages published from `customer-ui`. Each SDK is built with
 `tsup` to `dist/` (CJS + ESM + d.ts) and uses `publishConfig` to swap source
 entries for `dist/` entries at publish time.
 
-| Package | Purpose |
-| --- | --- |
-| `@transak/ui-components-core` | Platform-agnostic internals shared by the others. Not for direct use. |
-| `@transak/ui-components` | Browser SDK (iframe-based, callback API). |
-| `@transak/ui-components-react` | React wrapper around `@transak/ui-components`. |
-| `@transak/ui-components-rn` | React Native wrapper (WebView). |
+| Package                        | Purpose                                                               |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `@transak/ui-components-core`  | Platform-agnostic internals shared by the others. Not for direct use. |
+| `@transak/ui-components`       | Browser SDK (iframe-based, callback API).                             |
+| `@transak/ui-components-react` | React wrapper around `@transak/ui-components`.                        |
+| `@transak/ui-components-rn`    | React Native wrapper (WebView).                                       |
 
 Inter-package deps use `workspace:*` and are rewritten to concrete versions by
 `pnpm publish`.
