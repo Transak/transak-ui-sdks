@@ -1,6 +1,6 @@
 {
   "name": "@transak/ui-components-core",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Platform-agnostic internals shared by @transak/ui-components, @transak/ui-components-react and @transak/ui-components-rn. Not intended for direct use by partners.",
   "type": "module",
   "main": "./src/index.ts",
