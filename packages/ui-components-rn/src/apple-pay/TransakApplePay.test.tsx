@@ -116,4 +116,25 @@ describe('<TransakApplePay> (RN)', () => {
     expect(firstOnReady).not.toHaveBeenCalled();
     expect(secondOnReady).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps forwarding errors after success', () => {
+    const onSuccess = vi.fn();
+    const onError = vi.fn();
+
+    render(
+      <TransakApplePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onSuccess={onSuccess}
+        onError={onError}
+      />,
+    );
+
+    fire({ event_id: APPLE_PAY_EVENT.READY });
+    fire({ event_id: APPLE_PAY_EVENT.SUCCESS, data: { requestId: 'req-1' } });
+    fire({ event_id: APPLE_PAY_EVENT.ERROR, data: { code: 'PAYMENT_FAILED' } });
+
+    expect(onSuccess).toHaveBeenCalledWith({ requestId: 'req-1' });
+    expect(onError).toHaveBeenCalledWith({ code: 'PAYMENT_FAILED' });
+  });
 });

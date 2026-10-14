@@ -13,21 +13,9 @@ export type TransakKycRef = {
   back: () => void;
 };
 
-let instanceCounter = 0;
-
-const nextInstanceId = () => {
-  instanceCounter += 1;
-
-  return `transak-kyc-${instanceCounter}`;
-};
-
 export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
   ({ sessionId, environment, onReady, onStateChange, onSubmitted, onError }, ref) => {
-    const idRef = useRef<string | null>(null);
-
-    if (idRef.current === null) {
-      idRef.current = nextInstanceId();
-    }
+    const containerRef = useRef<HTMLDivElement>(null);
 
     const propsRef = useRef({ onReady, onStateChange, onSubmitted, onError });
 
@@ -49,9 +37,9 @@ export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
     );
 
     useEffect(() => {
-      const id = idRef.current;
+      const container = containerRef.current;
 
-      if (id === null) return undefined;
+      if (container === null) return undefined;
 
       const kyc = createTransakKyc({
         sessionId,
@@ -64,7 +52,7 @@ export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
 
       instanceRef.current = kyc;
 
-      kyc.mount(id).catch(() => {
+      kyc.mount(container).catch(() => {
         // mount() surfaces failures via onError; the returned promise itself never rejects.
       });
 
@@ -76,7 +64,7 @@ export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
 
     return (
       <div
-        id={idRef.current}
+        ref={containerRef}
         data-transak-ui-module="kyc-container"
         style={{ width: '100%', height: '100%' }}
       />

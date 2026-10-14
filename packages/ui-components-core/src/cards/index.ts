@@ -3,8 +3,7 @@ export type { CardEventId, CardMessage } from './events';
 export { translateCardEvent } from './translate';
 export type { TranslatedCardEvent } from './translate';
 export { buildCardUrl } from './url';
-export { CARD_SDK_STATE, createCardStateMachine } from './state-machine';
-export type { CardSdkState, CardSdkTransition, CardStateMachine } from './state-machine';
+export { dispatchCardEvent } from './dispatch';
 export type {
   CardCallbacks,
   CardChangePayload,

@@ -7,29 +7,17 @@ export type TransakApplePayProps = ApplePayCallbacks & {
   environment: ApplePayEnvironment;
 };
 
-let instanceCounter = 0;
-
-const nextInstanceId = () => {
-  instanceCounter += 1;
-
-  return `transak-apple-pay-${instanceCounter}`;
-};
-
 export function TransakApplePay({ sessionId, environment, onReady, onSuccess, onError }: TransakApplePayProps) {
-  const idRef = useRef<string | null>(null);
-
-  if (idRef.current === null) {
-    idRef.current = nextInstanceId();
-  }
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const propsRef = useRef({ onReady, onSuccess, onError });
 
   propsRef.current = { onReady, onSuccess, onError };
 
   useEffect(() => {
-    const id = idRef.current;
+    const container = containerRef.current;
 
-    if (id === null) return undefined;
+    if (container === null) return undefined;
 
     // Block anything that isn't real Safari. `'ApplePaySession' in window` is
     // not enough: modern Chrome on macOS exposes the constructor and falls
@@ -64,7 +52,7 @@ export function TransakApplePay({ sessionId, environment, onReady, onSuccess, on
       onError: (error) => propsRef.current.onError?.(error),
     });
 
-    applePay.mount(id).catch(() => {
+    applePay.mount(container).catch(() => {
       // mount() surfaces failures via onError; the returned promise itself never rejects.
     });
 
@@ -75,7 +63,7 @@ export function TransakApplePay({ sessionId, environment, onReady, onSuccess, on
 
   return (
     <div
-      id={idRef.current}
+      ref={containerRef}
       data-transak-ui-module="apple-pay-container"
     />
   );

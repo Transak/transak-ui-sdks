@@ -1,8 +1,19 @@
-import { buildKycUrl, createKycStateMachine, expectedOriginOf, KYC_EVENT, KYC_SDK_STATE, translateKycEvent } from '@transak/ui-components-core';
-import type { KycCallbacks, KycOptions } from '@transak/ui-components-core';
+import {
+  buildKycUrl,
+  dispatchKycEvent,
+  errorMessageOf,
+  expectedOriginOf,
+  IFRAME_LOAD_TIMEOUT_MS,
+  KYC_EVENT,
+  SDK_ERROR_MESSAGE,
+  toSdkError,
+  translateKycEvent,
+} from '@transak/ui-components-core';
+import type { KycCallbacks, KycOptions, SdkErrorCode } from '@transak/ui-components-core';
+import { resolveContainer } from '#utils/resolve-container';
 
 export type TransakKyc = {
-  mount: (containerId: string) => Promise<void>;
+  mount: (container: string | HTMLElement) => Promise<void>;
   next: () => void;
   back: () => void;
   unmount: () => void;
@@ -30,12 +41,11 @@ export const createTransakKyc = (options: KycOptions): TransakKyc => {
     onError: options.onError,
   };
 
-  const machine = createKycStateMachine(() => callbacks);
-
   let iframe: HTMLIFrameElement | null = null;
   let listener: ((event: MessageEvent) => void) | null = null;
   let loadTimeoutId: ReturnType<typeof setTimeout> | null = null;
   let expectedOrigin: string | null = null;
+  let isMounted = false;
 
   const teardown = () => {
     if (listener) {
@@ -54,47 +64,49 @@ export const createTransakKyc = (options: KycOptions): TransakKyc => {
 
     iframe = null;
     expectedOrigin = null;
+    isMounted = false;
   };
 
-  const raiseError = (code: Parameters<NonNullable<KycCallbacks['onError']>>[0]['code']) => {
-    machine.apply({ type: 'error', payload: { code } });
+  const raiseError = (code: SdkErrorCode, message?: string) => {
+    callbacks.onError?.(toSdkError(code, message));
   };
 
   // eslint-disable-next-line @typescript-eslint/require-await
-  const mount = async (containerId: string): Promise<void> => {
+  const mount = async (container: string | HTMLElement): Promise<void> => {
     let mfeUrl: string;
     let currentExpectedOrigin: string;
 
     try {
       mfeUrl = buildKycUrl({ sessionId: options.sessionId, environment: options.environment });
       currentExpectedOrigin = expectedOriginOf(mfeUrl);
-    } catch {
-      raiseError('INVALID_OPTIONS');
+    } catch (error) {
+      raiseError('INVALID_OPTIONS', errorMessageOf(error));
 
       return;
     }
 
-    const container = document.getElementById(containerId);
+    const containerElement = resolveContainer(container);
 
-    if (!container) {
-      raiseError('INVALID_OPTIONS');
-
-      return;
-    }
-
-    if (machine.getState() !== KYC_SDK_STATE.IDLE) {
-      raiseError('INVALID_STATE');
+    if (!containerElement) {
+      raiseError('INVALID_OPTIONS', SDK_ERROR_MESSAGE.CONTAINER_NOT_FOUND);
 
       return;
     }
 
+    if (isMounted) {
+      raiseError('INVALID_STATE', SDK_ERROR_MESSAGE.ALREADY_MOUNTED);
+
+      return;
+    }
+
+    isMounted = true;
     iframe = createIframe(mfeUrl);
     expectedOrigin = currentExpectedOrigin;
 
     loadTimeoutId = setTimeout(() => {
       loadTimeoutId = null;
       raiseError('IFRAME_LOAD_FAILED');
-    }, 10_000);
+    }, IFRAME_LOAD_TIMEOUT_MS);
 
     listener = (event: MessageEvent) => {
       if (event.origin !== currentExpectedOrigin) return;
@@ -110,20 +122,15 @@ export const createTransakKyc = (options: KycOptions): TransakKyc => {
         loadTimeoutId = null;
       }
 
-      machine.apply(translated);
+      dispatchKycEvent(translated, callbacks);
     };
 
     window.addEventListener('message', listener);
-    container.appendChild(iframe);
-    machine.apply({ type: 'mount' });
+    containerElement.appendChild(iframe);
   };
 
   const sendCommand = (eventId: typeof KYC_EVENT.NEXT | typeof KYC_EVENT.BACK) => {
-    if (machine.getState() !== KYC_SDK_STATE.READY || !expectedOrigin) {
-      raiseError('INVALID_STATE');
-
-      return;
-    }
+    if (!expectedOrigin) return;
 
     iframe?.contentWindow?.postMessage({ event_id: eventId }, expectedOrigin);
   };
@@ -133,7 +140,6 @@ export const createTransakKyc = (options: KycOptions): TransakKyc => {
 
   const unmount = () => {
     teardown();
-    machine.apply({ type: 'unmount' });
   };
 
   return {

@@ -1,7 +1,7 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { WebView } from 'react-native-webview';
 import type { WebViewMessageEvent } from 'react-native-webview';
-import { buildKycUrl, createKycStateMachine, KYC_EVENT, KYC_SDK_STATE, translateKycEvent } from '@transak/ui-components-core';
+import { buildKycUrl, dispatchKycEvent, KYC_EVENT, translateKycEvent } from '@transak/ui-components-core';
 import type { KycCallbacks, KycEnvironment } from '@transak/ui-components-core';
 
 export type TransakKycProps = KycCallbacks & {
@@ -35,32 +35,7 @@ export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
 
     const uri = useMemo(() => buildKycUrl({ sessionId, environment }), [sessionId, environment]);
 
-    const machine = useMemo(
-      () =>
-        createKycStateMachine(() => ({
-          onReady: () => propsRef.current.onReady?.(),
-          onStateChange: (state) => propsRef.current.onStateChange?.(state),
-          onSubmitted: (payload) => propsRef.current.onSubmitted?.(payload),
-          onError: (error) => propsRef.current.onError?.(error),
-        })),
-      [sessionId, environment],
-    );
-
-    useEffect(() => {
-      machine.apply({ type: 'mount' });
-
-      return () => {
-        machine.apply({ type: 'unmount' });
-      };
-    }, [machine]);
-
     const sendCommand = (eventId: typeof KYC_EVENT.NEXT | typeof KYC_EVENT.BACK) => {
-      if (machine.getState() !== KYC_SDK_STATE.READY) {
-        machine.apply({ type: 'error', payload: { code: 'INVALID_STATE' } });
-
-        return;
-      }
-
       webViewRef.current?.postMessage(JSON.stringify({ event_id: eventId }));
     };
 
@@ -75,7 +50,7 @@ export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
 
       if (translated === null) return;
 
-      machine.apply(translated);
+      dispatchKycEvent(translated, propsRef.current);
     };
 
     return (

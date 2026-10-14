@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { WebView } from 'react-native-webview';
 import type { WebViewMessageEvent } from 'react-native-webview';
-import { buildGooglePayUrl, createStateMachine, translateGooglePayEvent } from '@transak/ui-components-core';
+import { buildGooglePayUrl, dispatchGooglePayEvent, translateGooglePayEvent } from '@transak/ui-components-core';
 import type { GooglePayCallbacks, GooglePayEnvironment } from '@transak/ui-components-core';
 
 export type TransakGooglePayProps = GooglePayCallbacks & {
@@ -24,31 +24,13 @@ export function TransakGooglePay({ sessionId, environment, onReady, onSuccess, o
 
   const uri = useMemo(() => buildGooglePayUrl({ sessionId, environment }), [sessionId, environment]);
 
-  const machine = useMemo(
-    () =>
-      createStateMachine(() => ({
-        onReady: () => propsRef.current.onReady?.(),
-        onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
-        onError: (error) => propsRef.current.onError?.(error),
-      })),
-    [sessionId, environment],
-  );
-
-  useEffect(() => {
-    machine.apply({ type: 'mount' });
-
-    return () => {
-      machine.apply({ type: 'unmount' });
-    };
-  }, [machine]);
-
   const handleMessage = (event: WebViewMessageEvent) => {
     const parsed = parse(event.nativeEvent.data);
     const translated = translateGooglePayEvent(parsed);
 
     if (translated === null) return;
 
-    machine.apply(translated);
+    dispatchGooglePayEvent(translated, propsRef.current);
   };
 
   return (

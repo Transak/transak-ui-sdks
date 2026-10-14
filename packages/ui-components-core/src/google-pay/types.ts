@@ -2,6 +2,7 @@ export type GooglePayEnvironment = 'LOCAL' | 'DEVELOPMENT' | 'STAGING' | 'PRODUC
 
 export type GooglePayError = {
   code: string;
+  message?: string;
 };
 
 export type GooglePaySuccessPayload = {

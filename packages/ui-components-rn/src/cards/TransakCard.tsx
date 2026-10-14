@@ -1,7 +1,7 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { WebView } from 'react-native-webview';
 import type { WebViewMessageEvent } from 'react-native-webview';
-import { buildCardUrl, CARD_EVENT, CARD_SDK_STATE, createCardStateMachine, translateCardEvent } from '@transak/ui-components-core';
+import { buildCardUrl, CARD_EVENT, dispatchCardEvent, translateCardEvent } from '@transak/ui-components-core';
 import type { CardCallbacks, CardEnvironment } from '@transak/ui-components-core';
 
 export type TransakCardProps = CardCallbacks & {
@@ -33,33 +33,8 @@ export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(({ sessi
 
   const uri = useMemo(() => buildCardUrl({ sessionId, environment }), [sessionId, environment]);
 
-  const machine = useMemo(
-    () =>
-      createCardStateMachine(() => ({
-        onReady: () => propsRef.current.onReady?.(),
-        onChange: (payload) => propsRef.current.onChange?.(payload),
-        onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
-        onError: (error) => propsRef.current.onError?.(error),
-      })),
-    [sessionId, environment],
-  );
-
-  useEffect(() => {
-    machine.apply({ type: 'mount' });
-
-    return () => {
-      machine.apply({ type: 'unmount' });
-    };
-  }, [machine]);
-
   useImperativeHandle(ref, () => ({
     submit: () => {
-      if (machine.getState() !== CARD_SDK_STATE.READY) {
-        machine.apply({ type: 'error', payload: { code: 'INVALID_STATE' } });
-
-        return;
-      }
-
       webViewRef.current?.postMessage(JSON.stringify({ event_id: CARD_EVENT.SUBMIT }));
     },
   }));
@@ -70,7 +45,7 @@ export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(({ sessi
 
     if (translated === null) return;
 
-    machine.apply(translated);
+    dispatchCardEvent(translated, propsRef.current);
   };
 
   return (

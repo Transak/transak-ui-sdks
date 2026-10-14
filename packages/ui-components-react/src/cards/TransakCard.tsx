@@ -12,20 +12,8 @@ export type TransakCardRef = {
   submit: () => void;
 };
 
-let instanceCounter = 0;
-
-const nextInstanceId = () => {
-  instanceCounter += 1;
-
-  return `transak-card-${instanceCounter}`;
-};
-
 export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(({ sessionId, environment, onReady, onChange, onSuccess, onError }, ref) => {
-  const idRef = useRef<string | null>(null);
-
-  if (idRef.current === null) {
-    idRef.current = nextInstanceId();
-  }
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const propsRef = useRef({ onReady, onChange, onSuccess, onError });
 
@@ -44,9 +32,9 @@ export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(({ sessi
   );
 
   useEffect(() => {
-    const id = idRef.current;
+    const container = containerRef.current;
 
-    if (id === null) return undefined;
+    if (container === null) return undefined;
 
     const card = createTransakCard({
       sessionId,
@@ -59,7 +47,7 @@ export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(({ sessi
 
     instanceRef.current = card;
 
-    card.mount(id).catch(() => {
+    card.mount(container).catch(() => {
       // mount() surfaces failures via onError; the returned promise itself never rejects.
     });
 
@@ -71,7 +59,7 @@ export const TransakCard = forwardRef<TransakCardRef, TransakCardProps>(({ sessi
 
   return (
     <div
-      id={idRef.current}
+      ref={containerRef}
       data-transak-ui-module="card-container"
       style={{ width: '100%', height: '100%' }}
     />

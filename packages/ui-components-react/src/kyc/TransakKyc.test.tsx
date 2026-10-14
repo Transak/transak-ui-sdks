@@ -66,6 +66,8 @@ describe('<TransakKyc>', () => {
 
     expect(iframe).not.toBeNull();
     expect(iframe?.src).toBe(UI_MODULE_URL);
+    expect(iframe?.parentElement).toHaveAttribute('data-transak-ui-module', 'kyc-container');
+    expect(iframe?.parentElement).not.toHaveAttribute('id');
   });
 
   it('fires onReady when the MFE signals ready', () => {
@@ -232,7 +234,7 @@ describe('<TransakKyc>', () => {
     expect(postMessageSpy).toHaveBeenNthCalledWith(2, { event_id: KYC_EVENT.BACK }, UI_MODULE_ORIGIN);
   });
 
-  it('next() before ready fires onError with INVALID_STATE', () => {
+  it('next() before ready posts the command without an error', () => {
     const onError = vi.fn();
     const ref = createRef<TransakKycRef>();
 
@@ -251,7 +253,7 @@ describe('<TransakKyc>', () => {
       ref.current?.next();
     });
 
-    expect(onError).toHaveBeenCalledWith({ code: 'INVALID_STATE' });
-    expect(postMessageSpy).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+    expect(postMessageSpy).toHaveBeenCalledWith({ event_id: KYC_EVENT.NEXT }, UI_MODULE_ORIGIN);
   });
 });

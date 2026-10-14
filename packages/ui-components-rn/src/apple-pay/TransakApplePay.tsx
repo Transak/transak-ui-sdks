@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { WebView } from 'react-native-webview';
 import type { WebViewMessageEvent } from 'react-native-webview';
-import { buildApplePayUrl, createStateMachine, translateApplePayEvent } from '@transak/ui-components-core';
+import { buildApplePayUrl, dispatchApplePayEvent, translateApplePayEvent } from '@transak/ui-components-core';
 import type { ApplePayCallbacks, ApplePayEnvironment } from '@transak/ui-components-core';
 
 export type TransakApplePayProps = ApplePayCallbacks & {
@@ -24,31 +24,13 @@ export function TransakApplePay({ sessionId, environment, onReady, onSuccess, on
 
   const uri = useMemo(() => buildApplePayUrl({ sessionId, environment }), [sessionId, environment]);
 
-  const machine = useMemo(
-    () =>
-      createStateMachine(() => ({
-        onReady: () => propsRef.current.onReady?.(),
-        onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
-        onError: (error) => propsRef.current.onError?.(error),
-      })),
-    [sessionId, environment],
-  );
-
-  useEffect(() => {
-    machine.apply({ type: 'mount' });
-
-    return () => {
-      machine.apply({ type: 'unmount' });
-    };
-  }, [machine]);
-
   const handleMessage = (event: WebViewMessageEvent) => {
     const parsed = parse(event.nativeEvent.data);
     const translated = translateApplePayEvent(parsed);
 
     if (translated === null) return;
 
-    machine.apply(translated);
+    dispatchApplePayEvent(translated, propsRef.current);
   };
 
   return (

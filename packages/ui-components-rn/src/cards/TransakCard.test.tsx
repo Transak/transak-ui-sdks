@@ -162,7 +162,7 @@ describe('<TransakCard> (RN)', () => {
     expect(secondOnReady).toHaveBeenCalledTimes(1);
   });
 
-  it('fires INVALID_STATE error when submit is called before ready', () => {
+  it('sends submit before ready without an error', () => {
     const ref = createRef<TransakCardRef>();
     const onError = vi.fn();
 
@@ -179,8 +179,8 @@ describe('<TransakCard> (RN)', () => {
       ref.current?.submit();
     });
 
-    expect(onError).toHaveBeenCalledWith({ code: 'INVALID_STATE' });
-    expect(getWebViewPostedMessages('transak-webview')).toEqual([]);
+    expect(onError).not.toHaveBeenCalled();
+    expect(getWebViewPostedMessages('transak-webview')).toEqual([JSON.stringify({ event_id: CARD_EVENT.SUBMIT })]);
   });
 
   it('sends submit event to webview through ref after ready', () => {
@@ -201,5 +201,33 @@ describe('<TransakCard> (RN)', () => {
     });
 
     expect(getWebViewPostedMessages('transak-webview')).toEqual([JSON.stringify({ event_id: CARD_EVENT.SUBMIT })]);
+  });
+
+  it('keeps relaying changes and submit after an error', () => {
+    const ref = createRef<TransakCardRef>();
+    const onChange = vi.fn();
+    const onError = vi.fn();
+
+    render(
+      <TransakCard
+        ref={ref}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onChange={onChange}
+        onError={onError}
+      />,
+    );
+
+    fire({ event_id: CARD_EVENT.READY });
+    fire({ event_id: CARD_EVENT.ERROR, data: { code: 'PAYMENT_CAPTURE_FAILED' } });
+    fire({ event_id: CARD_EVENT.CHANGE, data: { isValid: true } });
+
+    act(() => {
+      ref.current?.submit();
+    });
+
+    expect(onError).toHaveBeenCalledWith({ code: 'PAYMENT_CAPTURE_FAILED' });
+    expect(onChange).toHaveBeenCalledWith({ isValid: true });
+    expect(getWebViewPostedMessages('transak-webview')).toContain(JSON.stringify({ event_id: CARD_EVENT.SUBMIT }));
   });
 });

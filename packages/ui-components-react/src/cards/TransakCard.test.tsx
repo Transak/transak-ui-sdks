@@ -45,6 +45,8 @@ describe('<TransakCard>', () => {
 
     expect(iframe).not.toBeNull();
     expect(iframe?.src).toBe(UI_MODULE_URL);
+    expect(iframe?.parentElement).toHaveAttribute('data-transak-ui-module', 'card-container');
+    expect(iframe?.parentElement).not.toHaveAttribute('id');
   });
 
   it('fires onReady when the MFE signals ready', () => {
@@ -227,7 +229,7 @@ describe('<TransakCard>', () => {
     expect(postMessageSpy).toHaveBeenCalledWith({ event_id: CARD_EVENT.SUBMIT }, UI_MODULE_ORIGIN);
   });
 
-  it('submit() before ready fires onError with INVALID_STATE', () => {
+  it('submit() before ready posts the command without an error', () => {
     const onError = vi.fn();
     const ref = createRef<TransakCardRef>();
 
@@ -255,7 +257,7 @@ describe('<TransakCard>', () => {
       ref.current?.submit();
     });
 
-    expect(onError).toHaveBeenCalledWith({ code: 'INVALID_STATE' });
-    expect(postMessageSpy).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+    expect(postMessageSpy).toHaveBeenCalledWith({ event_id: CARD_EVENT.SUBMIT }, UI_MODULE_ORIGIN);
   });
 });

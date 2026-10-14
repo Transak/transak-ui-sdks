@@ -43,6 +43,8 @@ describe('<TransakGooglePay>', () => {
 
     expect(iframe).not.toBeNull();
     expect(iframe?.src).toBe(UI_MODULE_URL);
+    expect(iframe?.parentElement).toHaveAttribute('data-transak-ui-module', 'google-pay-container');
+    expect(iframe?.parentElement).not.toHaveAttribute('id');
   });
 
   it('fires onReady when the MFE signals ready', () => {

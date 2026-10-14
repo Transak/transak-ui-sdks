@@ -1,8 +1,19 @@
-import { buildCardUrl, CARD_EVENT, CARD_SDK_STATE, createCardStateMachine, expectedOriginOf, translateCardEvent } from '@transak/ui-components-core';
-import type { CardCallbacks, CardOptions } from '@transak/ui-components-core';
+import {
+  buildCardUrl,
+  CARD_EVENT,
+  dispatchCardEvent,
+  errorMessageOf,
+  expectedOriginOf,
+  IFRAME_LOAD_TIMEOUT_MS,
+  SDK_ERROR_MESSAGE,
+  toSdkError,
+  translateCardEvent,
+} from '@transak/ui-components-core';
+import type { CardCallbacks, CardOptions, SdkErrorCode } from '@transak/ui-components-core';
+import { resolveContainer } from '#utils/resolve-container';
 
 export type TransakCard = {
-  mount: (containerId: string) => Promise<void>;
+  mount: (container: string | HTMLElement) => Promise<void>;
   submit: () => void;
   unmount: () => void;
 };
@@ -29,12 +40,11 @@ export const createTransakCard = (options: CardOptions): TransakCard => {
     onError: options.onError,
   };
 
-  const machine = createCardStateMachine(() => callbacks);
-
   let iframe: HTMLIFrameElement | null = null;
   let listener: ((event: MessageEvent) => void) | null = null;
   let loadTimeoutId: ReturnType<typeof setTimeout> | null = null;
   let expectedOrigin: string | null = null;
+  let isMounted = false;
 
   const teardown = () => {
     if (listener) {
@@ -53,47 +63,49 @@ export const createTransakCard = (options: CardOptions): TransakCard => {
 
     iframe = null;
     expectedOrigin = null;
+    isMounted = false;
   };
 
-  const raiseError = (code: Parameters<NonNullable<CardCallbacks['onError']>>[0]['code']) => {
-    machine.apply({ type: 'error', payload: { code } });
+  const raiseError = (code: SdkErrorCode, message?: string) => {
+    callbacks.onError?.(toSdkError(code, message));
   };
 
   // eslint-disable-next-line @typescript-eslint/require-await
-  const mount = async (containerId: string): Promise<void> => {
+  const mount = async (container: string | HTMLElement): Promise<void> => {
     let mfeUrl: string;
     let currentExpectedOrigin: string;
 
     try {
       mfeUrl = buildCardUrl({ sessionId: options.sessionId, environment: options.environment });
       currentExpectedOrigin = expectedOriginOf(mfeUrl);
-    } catch {
-      raiseError('INVALID_OPTIONS');
+    } catch (error) {
+      raiseError('INVALID_OPTIONS', errorMessageOf(error));
 
       return;
     }
 
-    const container = document.getElementById(containerId);
+    const containerElement = resolveContainer(container);
 
-    if (!container) {
-      raiseError('INVALID_OPTIONS');
-
-      return;
-    }
-
-    if (machine.getState() !== CARD_SDK_STATE.IDLE) {
-      raiseError('INVALID_STATE');
+    if (!containerElement) {
+      raiseError('INVALID_OPTIONS', SDK_ERROR_MESSAGE.CONTAINER_NOT_FOUND);
 
       return;
     }
 
+    if (isMounted) {
+      raiseError('INVALID_STATE', SDK_ERROR_MESSAGE.ALREADY_MOUNTED);
+
+      return;
+    }
+
+    isMounted = true;
     iframe = createIframe(mfeUrl);
     expectedOrigin = currentExpectedOrigin;
 
     loadTimeoutId = setTimeout(() => {
       loadTimeoutId = null;
       raiseError('IFRAME_LOAD_FAILED');
-    }, 10_000);
+    }, IFRAME_LOAD_TIMEOUT_MS);
 
     listener = (event: MessageEvent) => {
       if (event.origin !== currentExpectedOrigin) return;
@@ -109,27 +121,21 @@ export const createTransakCard = (options: CardOptions): TransakCard => {
         loadTimeoutId = null;
       }
 
-      machine.apply(translated);
+      dispatchCardEvent(translated, callbacks);
     };
 
     window.addEventListener('message', listener);
-    container.appendChild(iframe);
-    machine.apply({ type: 'mount' });
+    containerElement.appendChild(iframe);
   };
 
   const submit = () => {
-    if (machine.getState() !== CARD_SDK_STATE.READY || !expectedOrigin) {
-      raiseError('INVALID_STATE');
-
-      return;
-    }
+    if (!expectedOrigin) return;
 
     iframe?.contentWindow?.postMessage({ event_id: CARD_EVENT.SUBMIT }, expectedOrigin);
   };
 
   const unmount = () => {
     teardown();
-    machine.apply({ type: 'unmount' });
   };
 
   return {

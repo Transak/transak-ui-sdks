@@ -159,7 +159,7 @@ describe('<TransakKyc> (RN)', () => {
     expect(secondOnReady).toHaveBeenCalledTimes(1);
   });
 
-  it('fires INVALID_STATE error when next is called before ready', () => {
+  it('sends next before ready without an error', () => {
     const ref = createRef<TransakKycRef>();
     const onError = vi.fn();
 
@@ -176,8 +176,8 @@ describe('<TransakKyc> (RN)', () => {
       ref.current?.next();
     });
 
-    expect(onError).toHaveBeenCalledWith({ code: 'INVALID_STATE' });
-    expect(getWebViewPostedMessages('transak-webview')).toEqual([]);
+    expect(onError).not.toHaveBeenCalled();
+    expect(getWebViewPostedMessages('transak-webview')).toEqual([JSON.stringify({ event_id: KYC_EVENT.NEXT })]);
   });
 
   it('sends next and back commands to the webview through the ref after ready', () => {
@@ -202,5 +202,33 @@ describe('<TransakKyc> (RN)', () => {
       JSON.stringify({ event_id: KYC_EVENT.NEXT }),
       JSON.stringify({ event_id: KYC_EVENT.BACK }),
     ]);
+  });
+
+  it('keeps relaying state changes and commands after a step error', () => {
+    const ref = createRef<TransakKycRef>();
+    const onStateChange = vi.fn();
+    const onError = vi.fn();
+
+    render(
+      <TransakKyc
+        ref={ref}
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onStateChange={onStateChange}
+        onError={onError}
+      />,
+    );
+
+    fire({ event_id: KYC_EVENT.READY });
+    fire({ event_id: KYC_EVENT.ERROR, data: { code: 'STEP_SUBMIT_FAILED', message: 'Invalid phone number' } });
+    fire({ event_id: KYC_EVENT.STATE_CHANGE, data: FLOW_STATE });
+
+    act(() => {
+      ref.current?.next();
+    });
+
+    expect(onError).toHaveBeenCalledWith({ code: 'STEP_SUBMIT_FAILED', message: 'Invalid phone number' });
+    expect(onStateChange).toHaveBeenCalledWith(FLOW_STATE);
+    expect(getWebViewPostedMessages('transak-webview')).toContain(JSON.stringify({ event_id: KYC_EVENT.NEXT }));
   });
 });

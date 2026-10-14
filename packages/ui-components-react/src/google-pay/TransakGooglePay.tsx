@@ -7,29 +7,17 @@ export type TransakGooglePayProps = GooglePayCallbacks & {
   environment: GooglePayEnvironment;
 };
 
-let instanceCounter = 0;
-
-const nextInstanceId = () => {
-  instanceCounter += 1;
-
-  return `transak-google-pay-${instanceCounter}`;
-};
-
 export function TransakGooglePay({ sessionId, environment, onReady, onSuccess, onError }: TransakGooglePayProps) {
-  const idRef = useRef<string | null>(null);
-
-  if (idRef.current === null) {
-    idRef.current = nextInstanceId();
-  }
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const propsRef = useRef({ onReady, onSuccess, onError });
 
   propsRef.current = { onReady, onSuccess, onError };
 
   useEffect(() => {
-    const id = idRef.current;
+    const container = containerRef.current;
 
-    if (id === null) return undefined;
+    if (container === null) return undefined;
 
     const googlePay = createTransakGooglePay({
       sessionId,
@@ -39,7 +27,7 @@ export function TransakGooglePay({ sessionId, environment, onReady, onSuccess, o
       onError: (error) => propsRef.current.onError?.(error),
     });
 
-    googlePay.mount(id).catch(() => {
+    googlePay.mount(container).catch(() => {
       // mount() surfaces failures via onError; the returned promise itself never rejects.
     });
 
@@ -50,7 +38,7 @@ export function TransakGooglePay({ sessionId, environment, onReady, onSuccess, o
 
   return (
     <div
-      id={idRef.current}
+      ref={containerRef}
       data-transak-ui-module="google-pay-container"
     />
   );

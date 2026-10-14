@@ -1,8 +1,18 @@
-import { buildGooglePayUrl, createStateMachine, expectedOriginOf, SDK_STATE, translateGooglePayEvent } from '@transak/ui-components-core';
-import type { GooglePayCallbacks, GooglePayOptions } from '@transak/ui-components-core';
+import {
+  buildGooglePayUrl,
+  dispatchGooglePayEvent,
+  errorMessageOf,
+  expectedOriginOf,
+  IFRAME_LOAD_TIMEOUT_MS,
+  SDK_ERROR_MESSAGE,
+  toSdkError,
+  translateGooglePayEvent,
+} from '@transak/ui-components-core';
+import type { GooglePayCallbacks, GooglePayOptions, SdkErrorCode } from '@transak/ui-components-core';
+import { resolveContainer } from '#utils/resolve-container';
 
 export type TransakGooglePay = {
-  mount: (containerId: string) => Promise<void>;
+  mount: (container: string | HTMLElement) => Promise<void>;
   unmount: () => void;
 };
 
@@ -27,11 +37,10 @@ export const createTransakGooglePay = (options: GooglePayOptions): TransakGoogle
     onError: options.onError,
   };
 
-  const machine = createStateMachine(() => callbacks);
-
   let iframe: HTMLIFrameElement | null = null;
   let listener: ((event: MessageEvent) => void) | null = null;
   let loadTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  let isMounted = false;
 
   const teardown = () => {
     if (listener) {
@@ -49,46 +58,48 @@ export const createTransakGooglePay = (options: GooglePayOptions): TransakGoogle
     }
 
     iframe = null;
+    isMounted = false;
   };
 
-  const raiseError = (code: Parameters<NonNullable<GooglePayCallbacks['onError']>>[0]['code']) => {
-    machine.apply({ type: 'error', payload: { code } });
+  const raiseError = (code: SdkErrorCode, message?: string) => {
+    callbacks.onError?.(toSdkError(code, message));
   };
 
   // eslint-disable-next-line @typescript-eslint/require-await
-  const mount = async (containerId: string): Promise<void> => {
+  const mount = async (container: string | HTMLElement): Promise<void> => {
     let mfeUrl: string;
     let expectedOrigin: string;
 
     try {
       mfeUrl = buildGooglePayUrl({ sessionId: options.sessionId, environment: options.environment });
       expectedOrigin = expectedOriginOf(mfeUrl);
-    } catch {
-      raiseError('INVALID_OPTIONS');
+    } catch (error) {
+      raiseError('INVALID_OPTIONS', errorMessageOf(error));
 
       return;
     }
 
-    const container = document.getElementById(containerId);
+    const containerElement = resolveContainer(container);
 
-    if (!container) {
-      raiseError('INVALID_OPTIONS');
-
-      return;
-    }
-
-    if (machine.getState() !== SDK_STATE.IDLE) {
-      raiseError('INVALID_STATE');
+    if (!containerElement) {
+      raiseError('INVALID_OPTIONS', SDK_ERROR_MESSAGE.CONTAINER_NOT_FOUND);
 
       return;
     }
 
+    if (isMounted) {
+      raiseError('INVALID_STATE', SDK_ERROR_MESSAGE.ALREADY_MOUNTED);
+
+      return;
+    }
+
+    isMounted = true;
     iframe = createIframe(mfeUrl);
 
     loadTimeoutId = setTimeout(() => {
       loadTimeoutId = null;
       raiseError('IFRAME_LOAD_FAILED');
-    }, 10_000);
+    }, IFRAME_LOAD_TIMEOUT_MS);
 
     listener = (event: MessageEvent) => {
       if (event.origin !== expectedOrigin) return;
@@ -104,17 +115,15 @@ export const createTransakGooglePay = (options: GooglePayOptions): TransakGoogle
         loadTimeoutId = null;
       }
 
-      machine.apply(translated);
+      dispatchGooglePayEvent(translated, callbacks);
     };
 
     window.addEventListener('message', listener);
-    container.appendChild(iframe);
-    machine.apply({ type: 'mount' });
+    containerElement.appendChild(iframe);
   };
 
   const unmount = () => {
     teardown();
-    machine.apply({ type: 'unmount' });
   };
 
   return {

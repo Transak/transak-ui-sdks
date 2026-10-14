@@ -2,6 +2,7 @@ export type ApplePayEnvironment = 'LOCAL' | 'DEVELOPMENT' | 'STAGING' | 'PRODUCT
 
 export type ApplePayError = {
   code: string;
+  message?: string;
 };
 
 export type ApplePaySuccessPayload = {

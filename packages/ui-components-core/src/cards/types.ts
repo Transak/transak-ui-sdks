@@ -4,6 +4,7 @@ export type CardErrorCode = 'CONFIG_LOAD_FAILED' | 'PAYMENT_CAPTURE_FAILED' | 'I
 
 export type CardError = {
   code: string;
+  message?: string;
 };
 
 export type CardSuccessPayload = {

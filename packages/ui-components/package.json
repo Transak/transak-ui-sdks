@@ -12,6 +12,9 @@
     "dist"
   ],
   "sideEffects": false,
+  "imports": {
+    "#utils/*": "./src/utils/*/index.ts"
+  },
   "publishConfig": {
     "access": "public",
     "main": "./dist/index.cjs",
