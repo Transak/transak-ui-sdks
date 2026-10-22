@@ -23,7 +23,7 @@ const toFlowState = (data: unknown): KycFlowState | null => {
   if (data === null || typeof data !== 'object') return null;
 
   const candidate = data as Record<string, unknown>;
-  const { canGoBack, canGoNext, isSubmitting, hideNativeCta, name } = candidate;
+  const { canGoBack, canGoNext, isSubmitting, hideNativeCta, name, ctaText } = candidate;
 
   if (typeof canGoBack !== 'boolean' || typeof canGoNext !== 'boolean' || typeof isSubmitting !== 'boolean') {
     return null;
@@ -35,6 +35,7 @@ const toFlowState = (data: unknown): KycFlowState | null => {
     isSubmitting,
     ...(typeof hideNativeCta === 'boolean' ? { hideNativeCta } : {}),
     ...(typeof name === 'string' ? { name } : {}),
+    ...(typeof ctaText === 'string' ? { ctaText } : {}),
   };
 };
 

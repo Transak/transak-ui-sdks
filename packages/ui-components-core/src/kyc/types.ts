@@ -27,6 +27,7 @@ export type KycFlowState = {
   isSubmitting: boolean;
   hideNativeCta?: boolean;
   name?: string;
+  ctaText?: string;
 };
 
 export type KycCallbacks = {

@@ -19,6 +19,7 @@ export type KycMessage =
         isSubmitting: boolean;
         hideNativeCta?: boolean;
         name?: string;
+        ctaText?: string;
       };
     }
   | {
