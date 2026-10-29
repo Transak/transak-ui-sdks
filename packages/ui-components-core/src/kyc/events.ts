@@ -17,7 +17,6 @@ export type KycMessage =
         canGoBack: boolean;
         canGoNext: boolean;
         isSubmitting: boolean;
-        hideNativeCta?: boolean;
         name?: string;
         ctaText?: string;
       };

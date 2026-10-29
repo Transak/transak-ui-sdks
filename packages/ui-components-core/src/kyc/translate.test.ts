@@ -36,15 +36,15 @@ describe('translateKycEvent', () => {
     });
   });
 
-  it('includes the optional name, hideNativeCta and ctaText fields when present', () => {
+  it('includes the optional name and ctaText fields when present', () => {
     expect(
       translateKycEvent({
         event_id: KYC_EVENT.STATE_CHANGE,
-        data: { ...FLOW_STATE, hideNativeCta: true, name: 'Personal details', ctaText: 'Agree & continue' },
+        data: { ...FLOW_STATE, name: 'Personal details', ctaText: 'Agree & continue' },
       }),
     ).toEqual({
       type: 'state-change',
-      payload: { ...FLOW_STATE, hideNativeCta: true, name: 'Personal details', ctaText: 'Agree & continue' },
+      payload: { ...FLOW_STATE, name: 'Personal details', ctaText: 'Agree & continue' },
     });
   });
 
@@ -52,7 +52,7 @@ describe('translateKycEvent', () => {
     expect(
       translateKycEvent({
         event_id: KYC_EVENT.STATE_CHANGE,
-        data: { ...FLOW_STATE, name: 42, hideNativeCta: 'nope', ctaText: 7 },
+        data: { ...FLOW_STATE, name: 42, ctaText: 7 },
       }),
     ).toEqual({ type: 'state-change', payload: FLOW_STATE });
   });

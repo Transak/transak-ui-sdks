@@ -1,11 +1,11 @@
 import { KYC_EVENT } from './events';
 import type { KycMessage } from './events';
-import type { KycError, KycFlowState, KycStatus } from './types';
+import type { KycError, KycFlowState, KycStatus, KycSubmittedPayload } from './types';
 
 export type TranslatedKycEvent =
   | { type: 'ready' }
   | { type: 'state-change'; payload: KycFlowState }
-  | { type: 'submitted'; payload: { kycStatus: KycStatus } }
+  | { type: 'submitted'; payload: KycSubmittedPayload }
   | { type: 'error'; payload: KycError };
 
 const isKycMessage = (value: unknown): value is KycMessage => {
@@ -23,7 +23,7 @@ const toFlowState = (data: unknown): KycFlowState | null => {
   if (data === null || typeof data !== 'object') return null;
 
   const candidate = data as Record<string, unknown>;
-  const { canGoBack, canGoNext, isSubmitting, hideNativeCta, name, ctaText } = candidate;
+  const { canGoBack, canGoNext, isSubmitting, name, ctaText } = candidate;
 
   if (typeof canGoBack !== 'boolean' || typeof canGoNext !== 'boolean' || typeof isSubmitting !== 'boolean') {
     return null;
@@ -33,7 +33,6 @@ const toFlowState = (data: unknown): KycFlowState | null => {
     canGoBack,
     canGoNext,
     isSubmitting,
-    ...(typeof hideNativeCta === 'boolean' ? { hideNativeCta } : {}),
     ...(typeof name === 'string' ? { name } : {}),
     ...(typeof ctaText === 'string' ? { ctaText } : {}),
   };

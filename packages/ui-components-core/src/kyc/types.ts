@@ -8,7 +8,8 @@ export type KycErrorCode =
   | 'KYC_PROVIDER_UNAVAILABLE'
   | 'INVALID_OPTIONS'
   | 'IFRAME_LOAD_FAILED'
-  | 'INVALID_STATE';
+  | 'INVALID_STATE'
+  | 'USER_BLOCKED';
 
 export type KycError = {
   code: string;
@@ -25,7 +26,6 @@ export type KycFlowState = {
   canGoBack: boolean;
   canGoNext: boolean;
   isSubmitting: boolean;
-  hideNativeCta?: boolean;
   name?: string;
   ctaText?: string;
 };
