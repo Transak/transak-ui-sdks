@@ -12,6 +12,8 @@ const FLOW_STATE = {
   canGoBack: false,
   canGoNext: true,
   isSubmitting: false,
+  name: 'Personal details',
+  ctaText: 'Continue',
 };
 
 const createContainer = (id: string) => {

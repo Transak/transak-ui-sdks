@@ -7,6 +7,8 @@ const FLOW_STATE = {
   canGoBack: false,
   canGoNext: true,
   isSubmitting: false,
+  name: 'Personal details',
+  ctaText: 'Continue',
 };
 
 describe('translateKycEvent', () => {
@@ -36,30 +38,21 @@ describe('translateKycEvent', () => {
     });
   });
 
-  it('includes the optional name and ctaText fields when present', () => {
-    expect(
-      translateKycEvent({
-        event_id: KYC_EVENT.STATE_CHANGE,
-        data: { ...FLOW_STATE, name: 'Personal details', ctaText: 'Agree & continue' },
-      }),
-    ).toEqual({
+  it.each([
+    { scenario: 'no ctaText', ctaText: undefined },
+    { scenario: 'a null ctaText', ctaText: null },
+    { scenario: 'a non-string ctaText', ctaText: 7 },
+  ])('sends ctaText as null for $scenario', ({ ctaText }) => {
+    expect(translateKycEvent({ event_id: KYC_EVENT.STATE_CHANGE, data: { ...FLOW_STATE, ctaText } })).toEqual({
       type: 'state-change',
-      payload: { ...FLOW_STATE, name: 'Personal details', ctaText: 'Agree & continue' },
+      payload: { ...FLOW_STATE, ctaText: null },
     });
-  });
-
-  it('drops optional fields with the wrong type without rejecting the state', () => {
-    expect(
-      translateKycEvent({
-        event_id: KYC_EVENT.STATE_CHANGE,
-        data: { ...FLOW_STATE, name: 42, ctaText: 7 },
-      }),
-    ).toEqual({ type: 'state-change', payload: FLOW_STATE });
   });
 
   it('returns null when a state-change event is missing required fields', () => {
     expect(translateKycEvent({ event_id: KYC_EVENT.STATE_CHANGE, data: { canGoBack: true } })).toBeNull();
     expect(translateKycEvent({ event_id: KYC_EVENT.STATE_CHANGE, data: {} })).toBeNull();
+    expect(translateKycEvent({ event_id: KYC_EVENT.STATE_CHANGE, data: { ...FLOW_STATE, name: undefined } })).toBeNull();
   });
 
   it('translates a success event and defaults kycStatus to SUBMITTED', () => {

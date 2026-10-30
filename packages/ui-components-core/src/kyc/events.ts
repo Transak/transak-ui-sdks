@@ -17,8 +17,8 @@ export type KycMessage =
         canGoBack: boolean;
         canGoNext: boolean;
         isSubmitting: boolean;
-        name?: string;
-        ctaText?: string;
+        name: string;
+        ctaText: string | null;
       };
     }
   | {

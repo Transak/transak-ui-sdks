@@ -17,6 +17,8 @@ const FLOW_STATE = {
   canGoBack: false,
   canGoNext: true,
   isSubmitting: false,
+  name: 'Personal details',
+  ctaText: 'Continue',
 };
 
 const findIframe = () => document.querySelector<HTMLIFrameElement>('iframe[data-transak-ui-module="kyc"]');

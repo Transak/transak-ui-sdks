@@ -26,8 +26,8 @@ export type KycFlowState = {
   canGoBack: boolean;
   canGoNext: boolean;
   isSubmitting: boolean;
-  name?: string;
-  ctaText?: string;
+  name: string;
+  ctaText: string | null;
 };
 
 export type KycCallbacks = {

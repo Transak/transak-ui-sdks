@@ -26,7 +26,7 @@ describe('dispatchKycEvent', () => {
 
   it('fires onStateChange with the flow state', () => {
     const callbacks = buildCallbacks();
-    const payload = { canGoBack: true, canGoNext: false, isSubmitting: false };
+    const payload = { canGoBack: true, canGoNext: false, isSubmitting: false, name: 'Personal details', ctaText: null };
 
     dispatchKycEvent({ type: 'state-change', payload }, callbacks);
 
