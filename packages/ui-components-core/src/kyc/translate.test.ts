@@ -93,4 +93,8 @@ describe('translateKycEvent', () => {
       payload: { code: 'STEP_SUBMIT_FAILED', message: 'Bad input' },
     });
   });
+
+  it('translates a dismiss with no payload', () => {
+    expect(translateKycEvent({ event_id: KYC_EVENT.DISMISS })).toEqual({ type: 'dismiss' });
+  });
 });

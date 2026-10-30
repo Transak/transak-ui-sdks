@@ -3,6 +3,7 @@ export const KYC_EVENT = {
   STATE_CHANGE: 'TRANSAK_KYC_STATE_CHANGE',
   SUBMITTED: 'TRANSAK_KYC_SUBMITTED',
   ERROR: 'TRANSAK_KYC_ERROR',
+  DISMISS: 'TRANSAK_KYC_DISMISS',
   NEXT: 'TRANSAK_KYC_NEXT',
   BACK: 'TRANSAK_KYC_BACK',
 } as const;
@@ -28,4 +29,5 @@ export type KycMessage =
   | {
       event_id: typeof KYC_EVENT.ERROR;
       data: { code: string; message?: string };
-    };
+    }
+  | { event_id: typeof KYC_EVENT.DISMISS; data?: Record<string, unknown> };

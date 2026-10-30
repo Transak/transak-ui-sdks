@@ -35,6 +35,7 @@ export type KycCallbacks = {
   onStateChange?: (state: KycFlowState) => void;
   onSubmitted?: (payload: KycSubmittedPayload) => void;
   onError?: (error: KycError) => void;
+  onDismiss?: () => void;
 };
 
 export type KycOptions = KycCallbacks & {

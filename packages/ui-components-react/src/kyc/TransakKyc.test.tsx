@@ -139,6 +139,23 @@ describe('<TransakKyc>', () => {
     expect(onError).toHaveBeenCalledWith({ code: 'STEP_SUBMIT_FAILED' });
   });
 
+  it('routes dismiss events through onDismiss', () => {
+    const onDismiss = vi.fn();
+
+    render(
+      <TransakKyc
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onDismiss={onDismiss}
+      />,
+    );
+
+    postFromIframe({ event_id: KYC_EVENT.READY });
+    postFromIframe({ event_id: KYC_EVENT.DISMISS });
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the latest callback after a re-render without remounting', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(

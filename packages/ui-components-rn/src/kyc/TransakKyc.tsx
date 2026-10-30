@@ -27,11 +27,11 @@ const parse = (data: string): unknown => {
 };
 
 export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
-  ({ sessionId, environment, onReady, onStateChange, onSubmitted, onError }, ref) => {
+  ({ sessionId, environment, onReady, onStateChange, onSubmitted, onError, onDismiss }, ref) => {
     const webViewRef = useRef<WebViewHandle>(null);
-    const propsRef = useRef({ onReady, onStateChange, onSubmitted, onError });
+    const propsRef = useRef({ onReady, onStateChange, onSubmitted, onError, onDismiss });
 
-    propsRef.current = { onReady, onStateChange, onSubmitted, onError };
+    propsRef.current = { onReady, onStateChange, onSubmitted, onError, onDismiss };
 
     const uri = useMemo(() => buildKycUrl({ sessionId, environment }), [sessionId, environment]);
 

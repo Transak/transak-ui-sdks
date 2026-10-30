@@ -14,12 +14,12 @@ export type TransakKycRef = {
 };
 
 export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
-  ({ sessionId, environment, onReady, onStateChange, onSubmitted, onError }, ref) => {
+  ({ sessionId, environment, onReady, onStateChange, onSubmitted, onError, onDismiss }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const propsRef = useRef({ onReady, onStateChange, onSubmitted, onError });
+    const propsRef = useRef({ onReady, onStateChange, onSubmitted, onError, onDismiss });
 
-    propsRef.current = { onReady, onStateChange, onSubmitted, onError };
+    propsRef.current = { onReady, onStateChange, onSubmitted, onError, onDismiss };
 
     const instanceRef = useRef<TransakKycInstance | null>(null);
 
@@ -48,6 +48,7 @@ export const TransakKyc = forwardRef<TransakKycRef, TransakKycProps>(
         onStateChange: (state) => propsRef.current.onStateChange?.(state),
         onSubmitted: (payload) => propsRef.current.onSubmitted?.(payload),
         onError: (error) => propsRef.current.onError?.(error),
+        onDismiss: () => propsRef.current.onDismiss?.(),
       });
 
       instanceRef.current = kyc;

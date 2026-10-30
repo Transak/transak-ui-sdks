@@ -39,6 +39,7 @@ export const createTransakKyc = (options: KycOptions): TransakKyc => {
     onStateChange: options.onStateChange,
     onSubmitted: options.onSubmitted,
     onError: options.onError,
+    onDismiss: options.onDismiss,
   };
 
   let iframe: HTMLIFrameElement | null = null;

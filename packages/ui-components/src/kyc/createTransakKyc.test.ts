@@ -203,6 +203,20 @@ describe('createTransakKyc', () => {
     expect(onError).toHaveBeenCalledWith({ code: 'STEP_SUBMIT_FAILED' });
   });
 
+  it('routes dismiss events through onDismiss', async () => {
+    createContainer('slot');
+    const onDismiss = vi.fn();
+    const kyc = createTransakKyc({ ...SESSION, onDismiss });
+
+    await kyc.mount('slot');
+    const iframe = getMountedIframe();
+
+    postMfeMessage(iframe, { event_id: KYC_EVENT.READY });
+    postMfeMessage(iframe, { event_id: KYC_EVENT.DISMISS });
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
   it('fires onError with IFRAME_LOAD_FAILED when ready is not received', async () => {
     vi.useFakeTimers();
     createContainer('slot');

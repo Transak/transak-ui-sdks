@@ -15,6 +15,9 @@ export const dispatchKycEvent = (event: TranslatedKycEvent, callbacks: KycCallba
     case 'error':
       callbacks.onError?.(event.payload);
       break;
+    case 'dismiss':
+      callbacks.onDismiss?.();
+      break;
     default:
       break;
   }

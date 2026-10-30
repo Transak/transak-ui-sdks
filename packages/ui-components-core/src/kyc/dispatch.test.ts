@@ -10,6 +10,7 @@ const buildCallbacks = () => {
     onStateChange: vi.fn(),
     onSubmitted: vi.fn(),
     onError: vi.fn(),
+    onDismiss: vi.fn(),
   };
 
   return callbacks;
@@ -48,6 +49,14 @@ describe('dispatchKycEvent', () => {
     dispatchKycEvent({ type: 'error', payload }, callbacks);
 
     expect(callbacks.onError).toHaveBeenCalledWith(payload);
+  });
+
+  it('fires onDismiss for dismiss', () => {
+    const callbacks = buildCallbacks();
+
+    dispatchKycEvent({ type: 'dismiss' }, callbacks);
+
+    expect(callbacks.onDismiss).toHaveBeenCalledTimes(1);
   });
 
   it('ignores unknown event types', () => {

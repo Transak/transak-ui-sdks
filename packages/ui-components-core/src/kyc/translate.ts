@@ -6,7 +6,8 @@ export type TranslatedKycEvent =
   | { type: 'ready' }
   | { type: 'state-change'; payload: KycFlowState }
   | { type: 'submitted'; payload: KycSubmittedPayload }
-  | { type: 'error'; payload: KycError };
+  | { type: 'error'; payload: KycError }
+  | { type: 'dismiss' };
 
 const isKycMessage = (value: unknown): value is KycMessage => {
   if (value === null || typeof value !== 'object') return false;
@@ -14,7 +15,7 @@ const isKycMessage = (value: unknown): value is KycMessage => {
 
   if (typeof candidate.event_id !== 'string') return false;
 
-  const knownOutboundIds: string[] = [KYC_EVENT.READY, KYC_EVENT.STATE_CHANGE, KYC_EVENT.SUBMITTED, KYC_EVENT.ERROR];
+  const knownOutboundIds: string[] = [KYC_EVENT.READY, KYC_EVENT.STATE_CHANGE, KYC_EVENT.SUBMITTED, KYC_EVENT.ERROR, KYC_EVENT.DISMISS];
 
   return knownOutboundIds.includes(candidate.event_id);
 };
@@ -65,6 +66,9 @@ export const translateKycEvent = (raw: unknown): TranslatedKycEvent | null => {
 
       return { type: 'error', payload: { code, ...(message === undefined ? {} : { message }) } };
     }
+
+    case KYC_EVENT.DISMISS:
+      return { type: 'dismiss' };
 
     default:
       return null;

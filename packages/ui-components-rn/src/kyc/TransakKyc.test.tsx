@@ -116,6 +116,23 @@ describe('<TransakKyc> (RN)', () => {
     expect(onError).toHaveBeenCalledWith({ code: 'KYC_PROVIDER_UNAVAILABLE' });
   });
 
+  it('fires onDismiss when the user leaves a wait screen', () => {
+    const onDismiss = vi.fn();
+
+    render(
+      <TransakKyc
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onDismiss={onDismiss}
+      />,
+    );
+
+    fire({ event_id: KYC_EVENT.READY });
+    fire({ event_id: KYC_EVENT.DISMISS });
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores malformed JSON payloads without throwing', () => {
     const onReady = vi.fn();
 
