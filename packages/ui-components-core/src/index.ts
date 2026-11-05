@@ -24,7 +24,7 @@ export type {
   GooglePayOptions,
   TranslatedGooglePayEvent,
 } from './google-pay';
-export { REVOLUT_PAY_EVENT, buildRevolutPayUrl } from './revolut-pay';
+export { REVOLUT_PAY_EVENT, buildRevolutPayUrl, dispatchRevolutPayEvent, translateRevolutPayEvent } from './revolut-pay';
 export type {
   RevolutPayCallbacks,
   RevolutPayEnvironment,
@@ -33,6 +33,7 @@ export type {
   RevolutPayEventId,
   RevolutPayMessage,
   RevolutPayOptions,
+  TranslatedRevolutPayEvent,
 } from './revolut-pay';
 export { CARD_EVENT, buildCardUrl, dispatchCardEvent, translateCardEvent } from './cards';
 export type {
