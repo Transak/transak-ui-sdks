@@ -2,6 +2,8 @@ export { TransakApplePay } from './apple-pay';
 export type { TransakApplePayProps } from './apple-pay';
 export { TransakGooglePay } from './google-pay';
 export type { TransakGooglePayProps } from './google-pay';
+export { TransakRevolutPay } from './revolut-pay';
+export type { TransakRevolutPayProps } from './revolut-pay';
 export { TransakCard } from './cards';
 export type { TransakCardProps, TransakCardRef } from './cards';
 export { TransakKyc } from './kyc';

@@ -1,6 +1,6 @@
 {
   "name": "@transak/ui-components-react",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "React components for embedding Transak UI modules in the browser. Thin wrapper around @transak/ui-components.",
   "type": "module",
   "main": "./src/index.ts",
