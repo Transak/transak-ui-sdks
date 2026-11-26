@@ -115,6 +115,20 @@ describe('createTransakGooglePay', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
+  it('fires onClick when the MFE emits the button click event', async () => {
+    createContainer('slot');
+    const onClick = vi.fn();
+    const googlePay = createTransakGooglePay({
+      ...SESSION,
+      onClick,
+    });
+
+    await googlePay.mount('slot');
+    postMfeMessage(getMountedIframe(), { event_id: GOOGLE_PAY_EVENT.CLICK });
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('fires onSuccess with requestId', async () => {
     createContainer('slot');
     const onReady = vi.fn();

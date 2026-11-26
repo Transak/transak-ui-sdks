@@ -107,6 +107,22 @@ describe('<TransakRevolutPay>', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
+  it('fires onClick when the MFE signals a button click', () => {
+    const onClick = vi.fn();
+
+    render(
+      <TransakRevolutPay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onClick={onClick}
+      />,
+    );
+
+    postFromIframe({ event_id: REVOLUT_PAY_EVENT.CLICK });
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the latest callback after a re-render without remounting', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(

@@ -11,6 +11,7 @@ export type GooglePaySuccessPayload = {
 
 export type GooglePayCallbacks = {
   onReady?: () => void;
+  onClick?: () => void;
   onSuccess?: (payload: GooglePaySuccessPayload) => void;
   onError?: (error: GooglePayError) => void;
 };

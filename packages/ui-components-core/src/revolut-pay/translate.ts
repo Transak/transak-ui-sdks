@@ -4,6 +4,7 @@ import type { RevolutPayError } from './types';
 
 export type TranslatedRevolutPayEvent =
   | { type: 'ready' }
+  | { type: 'click' }
   | { type: 'success'; payload: { requestId: string } }
   | { type: 'error'; payload: RevolutPayError };
 
@@ -24,6 +25,9 @@ export const translateRevolutPayEvent = (raw: unknown): TranslatedRevolutPayEven
   switch (raw.event_id) {
     case REVOLUT_PAY_EVENT.READY:
       return { type: 'ready' };
+
+    case REVOLUT_PAY_EVENT.CLICK:
+      return { type: 'click' };
 
     case REVOLUT_PAY_EVENT.SUCCESS: {
       const requestId = raw.data?.requestId;

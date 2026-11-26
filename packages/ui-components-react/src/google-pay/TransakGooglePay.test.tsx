@@ -63,6 +63,22 @@ describe('<TransakGooglePay>', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
+  it('fires onClick when the MFE signals a button click', () => {
+    const onClick = vi.fn();
+
+    render(
+      <TransakGooglePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onClick={onClick}
+      />,
+    );
+
+    postFromIframe({ event_id: GOOGLE_PAY_EVENT.CLICK });
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the latest callback after a re-render without remounting', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(

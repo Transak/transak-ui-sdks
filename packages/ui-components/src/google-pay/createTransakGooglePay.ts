@@ -33,6 +33,7 @@ const createIframe = (src: string): HTMLIFrameElement => {
 export const createTransakGooglePay = (options: GooglePayOptions): TransakGooglePay => {
   const callbacks: GooglePayCallbacks = {
     onReady: options.onReady,
+    onClick: options.onClick,
     onSuccess: options.onSuccess,
     onError: options.onError,
   };

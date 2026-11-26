@@ -4,6 +4,7 @@ import type { ApplePayError } from './types';
 
 export type TranslatedApplePayEvent =
   | { type: 'ready' }
+  | { type: 'click' }
   | { type: 'success'; payload: { requestId: string } }
   | { type: 'error'; payload: ApplePayError };
 
@@ -24,6 +25,9 @@ export const translateApplePayEvent = (raw: unknown): TranslatedApplePayEvent | 
   switch (raw.event_id) {
     case APPLE_PAY_EVENT.READY:
       return { type: 'ready' };
+
+    case APPLE_PAY_EVENT.CLICK:
+      return { type: 'click' };
 
     case APPLE_PAY_EVENT.SUCCESS: {
       const requestId = raw.data?.requestId;

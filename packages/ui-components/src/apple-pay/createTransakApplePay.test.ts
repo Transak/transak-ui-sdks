@@ -115,6 +115,20 @@ describe('createTransakApplePay', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
+  it('fires onClick when the MFE emits the button click event', async () => {
+    createContainer('slot');
+    const onClick = vi.fn();
+    const applePay = createTransakApplePay({
+      ...SESSION,
+      onClick,
+    });
+
+    await applePay.mount('slot');
+    postMfeMessage(getMountedIframe(), { event_id: APPLE_PAY_EVENT.CLICK });
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('fires onSuccess with requestId', async () => {
     createContainer('slot');
     const onReady = vi.fn();

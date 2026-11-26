@@ -11,6 +11,7 @@ export type RevolutPaySuccessPayload = {
 
 export type RevolutPayCallbacks = {
   onReady?: () => void;
+  onClick?: () => void;
   onSuccess?: (payload: RevolutPaySuccessPayload) => void;
   onError?: (error: RevolutPayError) => void;
 };

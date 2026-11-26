@@ -7,6 +7,7 @@ import type { GooglePayCallbacks } from './types';
 const buildCallbacks = () => {
   const callbacks: Required<GooglePayCallbacks> = {
     onReady: vi.fn(),
+    onClick: vi.fn(),
     onSuccess: vi.fn(),
     onError: vi.fn(),
   };
@@ -21,6 +22,15 @@ describe('dispatchGooglePayEvent', () => {
     dispatchGooglePayEvent({ type: 'ready' }, callbacks);
 
     expect(callbacks.onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires onClick for click', () => {
+    const callbacks = buildCallbacks();
+
+    dispatchGooglePayEvent({ type: 'click' }, callbacks);
+
+    expect(callbacks.onClick).toHaveBeenCalledTimes(1);
+    expect(callbacks.onReady).not.toHaveBeenCalled();
   });
 
   it('fires onSuccess with the request id', () => {

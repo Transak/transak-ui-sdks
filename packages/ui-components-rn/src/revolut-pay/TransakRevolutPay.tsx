@@ -18,10 +18,10 @@ const parse = (data: string): unknown => {
   }
 };
 
-export function TransakRevolutPay({ sessionId, environment, paymentToken, onReady, onSuccess, onError }: TransakRevolutPayProps) {
-  const propsRef = useRef({ onReady, onSuccess, onError });
+export function TransakRevolutPay({ sessionId, environment, paymentToken, onReady, onClick, onSuccess, onError }: TransakRevolutPayProps) {
+  const propsRef = useRef({ onReady, onClick, onSuccess, onError });
 
-  propsRef.current = { onReady, onSuccess, onError };
+  propsRef.current = { onReady, onClick, onSuccess, onError };
 
   const uri = useMemo(() => buildRevolutPayUrl({ sessionId, environment, paymentToken }), [sessionId, environment, paymentToken]);
 

@@ -18,6 +18,10 @@ describe('translateApplePayEvent', () => {
     expect(translateApplePayEvent({ event_id: APPLE_PAY_EVENT.READY })).toEqual({ type: 'ready' });
   });
 
+  it('translates the click event', () => {
+    expect(translateApplePayEvent({ event_id: APPLE_PAY_EVENT.CLICK })).toEqual({ type: 'click' });
+  });
+
   it('translates a success event with a requestId', () => {
     expect(
       translateApplePayEvent({

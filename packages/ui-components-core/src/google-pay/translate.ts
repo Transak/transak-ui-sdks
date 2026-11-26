@@ -4,6 +4,7 @@ import type { GooglePayError } from './types';
 
 export type TranslatedGooglePayEvent =
   | { type: 'ready' }
+  | { type: 'click' }
   | { type: 'success'; payload: { requestId: string } }
   | { type: 'error'; payload: GooglePayError };
 
@@ -24,6 +25,9 @@ export const translateGooglePayEvent = (raw: unknown): TranslatedGooglePayEvent 
   switch (raw.event_id) {
     case GOOGLE_PAY_EVENT.READY:
       return { type: 'ready' };
+
+    case GOOGLE_PAY_EVENT.CLICK:
+      return { type: 'click' };
 
     case GOOGLE_PAY_EVENT.SUCCESS: {
       const requestId = raw.data?.requestId;

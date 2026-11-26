@@ -8,12 +8,12 @@ export type TransakRevolutPayProps = RevolutPayCallbacks & {
   paymentToken?: string;
 };
 
-export function TransakRevolutPay({ sessionId, environment, paymentToken, onReady, onSuccess, onError }: TransakRevolutPayProps) {
+export function TransakRevolutPay({ sessionId, environment, paymentToken, onReady, onClick, onSuccess, onError }: TransakRevolutPayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const propsRef = useRef({ onReady, onSuccess, onError });
+  const propsRef = useRef({ onReady, onClick, onSuccess, onError });
 
-  propsRef.current = { onReady, onSuccess, onError };
+  propsRef.current = { onReady, onClick, onSuccess, onError };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -25,6 +25,7 @@ export function TransakRevolutPay({ sessionId, environment, paymentToken, onRead
       environment,
       paymentToken,
       onReady: () => propsRef.current.onReady?.(),
+      onClick: () => propsRef.current.onClick?.(),
       onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
       onError: (error) => propsRef.current.onError?.(error),
     });

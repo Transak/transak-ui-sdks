@@ -6,6 +6,9 @@ export const dispatchRevolutPayEvent = (event: TranslatedRevolutPayEvent, callba
     case 'ready':
       callbacks.onReady?.();
       break;
+    case 'click':
+      callbacks.onClick?.();
+      break;
     case 'success':
       callbacks.onSuccess?.(event.payload);
       break;

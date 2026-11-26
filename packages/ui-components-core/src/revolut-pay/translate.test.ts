@@ -22,6 +22,10 @@ describe('translateRevolutPayEvent', () => {
     expect(translateRevolutPayEvent({ event_id: REVOLUT_PAY_EVENT.READY })).toEqual({ type: 'ready' });
   });
 
+  it('translates the click event', () => {
+    expect(translateRevolutPayEvent({ event_id: REVOLUT_PAY_EVENT.CLICK })).toEqual({ type: 'click' });
+  });
+
   it('translates a success event with a requestId', () => {
     expect(
       translateRevolutPayEvent({

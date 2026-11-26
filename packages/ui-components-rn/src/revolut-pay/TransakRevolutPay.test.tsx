@@ -62,6 +62,22 @@ describe('<TransakRevolutPay> (RN)', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
+  it('fires onClick when the MFE posts the button click event', () => {
+    const onClick = vi.fn();
+
+    render(
+      <TransakRevolutPay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onClick={onClick}
+      />,
+    );
+
+    fire({ event_id: REVOLUT_PAY_EVENT.CLICK });
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('fires onSuccess with the requestId', () => {
     const onReady = vi.fn();
     const onSuccess = vi.fn();

@@ -17,10 +17,10 @@ const parse = (data: string): unknown => {
   }
 };
 
-export function TransakGooglePay({ sessionId, environment, onReady, onSuccess, onError }: TransakGooglePayProps) {
-  const propsRef = useRef({ onReady, onSuccess, onError });
+export function TransakGooglePay({ sessionId, environment, onReady, onClick, onSuccess, onError }: TransakGooglePayProps) {
+  const propsRef = useRef({ onReady, onClick, onSuccess, onError });
 
-  propsRef.current = { onReady, onSuccess, onError };
+  propsRef.current = { onReady, onClick, onSuccess, onError };
 
   const uri = useMemo(() => buildGooglePayUrl({ sessionId, environment }), [sessionId, environment]);
 

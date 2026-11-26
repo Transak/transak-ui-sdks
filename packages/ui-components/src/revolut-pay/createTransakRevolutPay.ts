@@ -33,6 +33,7 @@ const createIframe = (src: string): HTMLIFrameElement => {
 export const createTransakRevolutPay = (options: RevolutPayOptions): TransakRevolutPay => {
   const callbacks: RevolutPayCallbacks = {
     onReady: options.onReady,
+    onClick: options.onClick,
     onSuccess: options.onSuccess,
     onError: options.onError,
   };

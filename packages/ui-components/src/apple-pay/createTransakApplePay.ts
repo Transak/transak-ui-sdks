@@ -33,6 +33,7 @@ const createIframe = (src: string): HTMLIFrameElement => {
 export const createTransakApplePay = (options: ApplePayOptions): TransakApplePay => {
   const callbacks: ApplePayCallbacks = {
     onReady: options.onReady,
+    onClick: options.onClick,
     onSuccess: options.onSuccess,
     onError: options.onError,
   };

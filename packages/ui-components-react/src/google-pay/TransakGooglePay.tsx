@@ -7,12 +7,12 @@ export type TransakGooglePayProps = GooglePayCallbacks & {
   environment: GooglePayEnvironment;
 };
 
-export function TransakGooglePay({ sessionId, environment, onReady, onSuccess, onError }: TransakGooglePayProps) {
+export function TransakGooglePay({ sessionId, environment, onReady, onClick, onSuccess, onError }: TransakGooglePayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const propsRef = useRef({ onReady, onSuccess, onError });
+  const propsRef = useRef({ onReady, onClick, onSuccess, onError });
 
-  propsRef.current = { onReady, onSuccess, onError };
+  propsRef.current = { onReady, onClick, onSuccess, onError };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -23,6 +23,7 @@ export function TransakGooglePay({ sessionId, environment, onReady, onSuccess, o
       sessionId,
       environment,
       onReady: () => propsRef.current.onReady?.(),
+      onClick: () => propsRef.current.onClick?.(),
       onSuccess: (payload) => propsRef.current.onSuccess?.(payload),
       onError: (error) => propsRef.current.onError?.(error),
     });

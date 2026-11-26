@@ -124,6 +124,20 @@ describe('createTransakRevolutPay', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
+  it('fires onClick when the MFE emits the button click event', async () => {
+    createContainer('slot');
+    const onClick = vi.fn();
+    const revolutPay = createTransakRevolutPay({
+      ...SESSION,
+      onClick,
+    });
+
+    await revolutPay.mount('slot');
+    postMfeMessage(getMountedIframe(), { event_id: REVOLUT_PAY_EVENT.CLICK });
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('fires onSuccess with requestId', async () => {
     createContainer('slot');
     const onReady = vi.fn();

@@ -18,6 +18,10 @@ describe('translateGooglePayEvent', () => {
     expect(translateGooglePayEvent({ event_id: GOOGLE_PAY_EVENT.READY })).toEqual({ type: 'ready' });
   });
 
+  it('translates the click event', () => {
+    expect(translateGooglePayEvent({ event_id: GOOGLE_PAY_EVENT.CLICK })).toEqual({ type: 'click' });
+  });
+
   it('translates a success event with a requestId', () => {
     expect(
       translateGooglePayEvent({
