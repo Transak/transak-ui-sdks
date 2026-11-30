@@ -2,12 +2,16 @@ def agentLabel = 'build-fe'
 def mainBranch = 'main'
 def isMergeRequest = env.CHANGE_ID != null
 def runsSonarqube = env.BRANCH_NAME == mainBranch || env.CHANGE_TARGET == mainBranch
+def publishes = env.BRANCH_NAME == mainBranch && env.CHANGE_ID == null
 def affectedPackages = []
 def statuses = [:]
 
 def slackChannelId = 'C09NZ6PJU9M'
 def sendsSlack = env.BRANCH_NAME == mainBranch || isMergeRequest
 def slackThreads = []
+
+def npmTokenCredentialId = 'sdks-npm-publish-token'
+def tagPushCredentialId = 'sdks-gitlab-tag-push'
 
 pipeline {
     agent { label agentLabel }
@@ -44,6 +48,9 @@ pipeline {
 
                     if (!affectedPackages) {
                         echo 'No package is affected by these changes. Nothing to check.'
+                        if (publishes) {
+                            planStatuses(statuses, ['Publish'])
+                        }
                         return
                     }
 
@@ -53,6 +60,9 @@ pipeline {
                     }
                     if (isMergeRequest) {
                         stages << 'Commit messages'
+                    }
+                    if (publishes) {
+                        stages << 'Publish'
                     }
                     planStatuses(statuses, stages)
 
@@ -135,6 +145,60 @@ pipeline {
                 script {
                     withStatus(statuses) {
                         sh "infra/ci-run.sh infra/check-commit-messages.sh origin/${env.CHANGE_TARGET}"
+                    }
+                }
+            }
+        }
+
+        stage('Publish') {
+            when {
+                expression { publishes }
+            }
+            steps {
+                script {
+                    withStatus(statuses) {
+                        def bumpedPackages = sh(
+                            script: 'infra/ci-run.sh infra/version-bumps.sh',
+                            returnStdout: true
+                        ).trim().tokenize('\n')
+                        if (!bumpedPackages) {
+                            echo 'No version bump'
+                            return
+                        }
+                        echo "Bumped packages: ${bumpedPackages.join(', ')}"
+
+                        def unbuiltPackages = bumpedPackages - affectedPackages
+                        if (unbuiltPackages) {
+                            runTurbo('build', unbuiltPackages)
+                        }
+
+                        def publishStatus = 0
+                        withCredentials([string(credentialsId: npmTokenCredentialId, variable: 'NPM_TOKEN')]) {
+                            publishStatus = sh(
+                                script: "infra/ci-run.sh infra/publish.sh ${bumpedPackages.join(' ')} > published.txt",
+                                returnStatus: true
+                            )
+                        }
+                        def published = readFile('published.txt').trim().tokenize('\n')
+                        sh 'rm -f published.txt'
+                        echo "Published: ${published.join(', ')}"
+
+                        if (published) {
+                            withCredentials([gitUsernamePassword(credentialsId: tagPushCredentialId)]) {
+                                def tags = []
+                                for (int i = 0; i < published.size(); i++) {
+                                    sh "git tag '${published[i]}' ${env.GIT_COMMIT}"
+                                    tags << "'refs/tags/${published[i]}'".toString()
+                                }
+                                sh "git push https://${repoPath()}.git ${tags.join(' ')}"
+                            }
+
+                            slackSend(channel: slackChannelId, color: 'good', message: publishMessage(published))
+                        }
+
+                        if (publishStatus != 0) {
+                            error('pnpm publish failed')
+                        }
                     }
                 }
             }
@@ -287,6 +351,15 @@ def mergeRequestStartMessage() {
 
 def repoPath() {
     return scm.getUserRemoteConfigs()[0].getUrl().split('@')[1].replace(':', '/').replace('.git', '')
+}
+
+def publishMessage(List published) {
+    return """
+        *${env.JOB_NAME} - #${env.BUILD_ID} PUBLISHED TO NPM*
+        *BUILD_URL:* ${env.BUILD_URL}
+        *COMMIT_ID:* ${env.GIT_COMMIT}
+        *PACKAGES:* ${published.join(', ')}
+        """
 }
 
 def finishSlackThreads(List threads, String outcome) {

@@ -18,6 +18,7 @@ docker run \
   --rm \
   --user "$(id -u):$(id -g)" \
   --env HOME=/tmp \
+  --env NPM_TOKEN \
   --env pnpm_config_store_dir=/pnpm-store \
   --volume "${store_dir}:/pnpm-store" \
   --volume "${PWD}:${PWD}" \
