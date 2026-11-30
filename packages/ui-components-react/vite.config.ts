@@ -1,20 +1,11 @@
-import { defineConfig } from 'vite';
+import { defineConfig, mergeConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { sharedVitestConfig } from '../../vitest.shared';
 
 // eslint-disable-next-line import/no-default-export
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    include: ['src/**/*.test.*'],
-    setupFiles: 'vitest.setup.ts',
-    reporters: ['dot'],
-    coverage: {
-      provider: 'v8',
-      all: true,
-      include: ['src/**'],
-      exclude: ['src/**/*.types.*', 'src/**/*.test.*', 'src/**/index.ts'],
-      reporter: ['lcov'],
-    },
-  },
-});
+export default mergeConfig(
+  sharedVitestConfig,
+  defineConfig({
+    plugins: [react()],
+  }),
+);

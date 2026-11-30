@@ -185,7 +185,11 @@ export default [
   {
     name: 'transak/config-files',
     files: ['**/*.config.{js,cjs,mjs,ts,cts,mts}', '**/eslint.config.mjs'],
-    rules: { 'import/no-default-export': 'off' },
+    rules: {
+      'import/no-default-export': 'off',
+      'no-relative-import-paths/no-relative-import-paths': 'off',
+      'import-x/no-relative-packages': 'off',
+    },
   },
   prettier,
   ...oxlint.buildFromOxlintConfigFile(path.join(import.meta.dirname, '.oxlintrc.json')),
