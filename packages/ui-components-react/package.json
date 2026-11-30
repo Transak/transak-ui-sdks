@@ -2,6 +2,7 @@
   "name": "@transak/ui-components-react",
   "version": "0.11.0",
   "description": "React components for embedding Transak UI modules in the browser. Thin wrapper around @transak/ui-components.",
+  "license": "ISC",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

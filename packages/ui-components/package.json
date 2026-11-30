@@ -2,6 +2,7 @@
   "name": "@transak/ui-components",
   "version": "0.11.0",
   "description": "Typed, callback-based SDK for embedding Transak UI modules in the browser (iframe-based).",
+  "license": "ISC",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

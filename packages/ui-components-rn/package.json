@@ -2,6 +2,7 @@
   "name": "@transak/ui-components-rn",
   "version": "0.11.0",
   "description": "React Native components for embedding Transak UI modules via WebView.",
+  "license": "ISC",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

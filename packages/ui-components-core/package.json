@@ -2,6 +2,7 @@
   "name": "@transak/ui-components-core",
   "version": "0.11.0",
   "description": "Platform-agnostic internals shared by @transak/ui-components, @transak/ui-components-react and @transak/ui-components-rn. Not intended for direct use by partners.",
+  "license": "ISC",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
