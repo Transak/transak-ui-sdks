@@ -1,10 +1,11 @@
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 export const sharedVitestConfig = defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.*'],
-    setupFiles: 'vitest.setup.ts',
+    setupFiles: path.resolve(import.meta.dirname, 'vitest.setup.ts'),
     reporters: ['dot'],
     coverage: {
       provider: 'v8',
