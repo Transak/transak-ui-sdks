@@ -9,15 +9,19 @@ describe('renderIframeInModal', () => {
     document.body.innerHTML = '';
   });
 
-  it('renders the modal with the close icon and iframe', () => {
+  it('renders the modal with the close button and iframe', () => {
     const { styleElement, rootElement, iframeElement } = renderIframeInModal({ widgetUrl }, vi.fn());
     const modal = document.getElementById('transakModal');
+    const closeButton = document.getElementById('transakCloseIcon');
 
     expect(styleElement.parentElement).toBe(document.head);
     expect(rootElement.id).toBe('transakRoot');
     expect(rootElement.parentElement).toBe(document.body);
     expect(modal?.parentElement).toBe(rootElement);
-    expect(document.getElementById('transakCloseIcon')?.parentElement).toBe(modal);
+    expect(closeButton).toBeInstanceOf(HTMLButtonElement);
+    expect(closeButton).toHaveAttribute('type', 'button');
+    expect(closeButton?.parentElement).toBe(modal);
+    expect(closeButton?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(iframeElement.parentElement).toBe(modal);
     expect(iframeElement.src).toContain(widgetUrl);
   });
@@ -31,11 +35,11 @@ describe('renderIframeInModal', () => {
     expect(closeRequest).toHaveBeenCalledTimes(1);
   });
 
-  it('requests a close when the close icon is clicked', () => {
+  it('requests a close once when the close button is clicked', () => {
     const closeRequest = vi.fn();
 
     renderIframeInModal({ widgetUrl }, closeRequest);
-    document.getElementById('transakCloseIcon')?.dispatchEvent(new MouseEvent('click'));
+    document.getElementById('transakCloseIcon')?.click();
 
     expect(closeRequest).toHaveBeenCalledTimes(1);
   });

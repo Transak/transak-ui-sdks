@@ -169,7 +169,7 @@ describe('Transak', () => {
     expect(callback).not.toHaveBeenCalled();
   });
 
-  it('posts a close request to the iframe when the close icon is clicked', () => {
+  it('posts a close request to the iframe when the close button is clicked', () => {
     transak = new Transak({ widgetUrl });
     transak.init();
 

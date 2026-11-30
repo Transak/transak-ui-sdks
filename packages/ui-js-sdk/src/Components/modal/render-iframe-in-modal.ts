@@ -8,14 +8,26 @@ export function renderIframeInModal(config: TransakConfig, closeRequest: () => v
   const styleElement = insertModalStyleToHtmlHead(config);
   const rootElement = document.createElement('div');
   const modal = document.createElement('div');
+  const closeButton = document.createElement('button');
   const iframeElement = createIframe(generateGlobalTransakUrl(config));
 
   Object.assign(modal, {
     id: 'transakModal',
+  });
+
+  Object.assign(closeButton, {
+    id: 'transakCloseIcon',
+    type: 'button',
     innerHTML: closeIcon,
   });
 
-  modal.appendChild(iframeElement);
+  closeButton.setAttribute('aria-label', 'Close');
+  closeButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+    closeRequest();
+  });
+
+  modal.append(closeButton, iframeElement);
 
   Object.assign(rootElement, {
     id: 'transakRoot',
@@ -25,8 +37,6 @@ export function renderIframeInModal(config: TransakConfig, closeRequest: () => v
   rootElement.appendChild(modal);
 
   document.getElementsByTagName('body')[0].appendChild(rootElement);
-
-  document.getElementById('transakCloseIcon')?.addEventListener('click', () => closeRequest());
 
   return { styleElement, rootElement, iframeElement };
 }

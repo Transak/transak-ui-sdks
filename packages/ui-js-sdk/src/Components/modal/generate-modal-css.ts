@@ -32,10 +32,18 @@ export function generateModalCss(themeColor: string, width: string, height: stri
       height: ${closeIconHeight}px;
       top: -${closeIconHeightTwoParts}px;
       right: 0;
+      padding: 0;
+      border: none;
       transition: 0.5s;
       color: #${themeColor};
       background: white;
       border-radius: 50%;
+    }
+
+    #transakCloseIcon svg {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     #transakCloseIcon:hover,

@@ -19,4 +19,12 @@ describe('generateModalCss', () => {
     expect(css).toContain('height: 36px;');
     expect(css).toContain('top: -24px;');
   });
+
+  it('resets the close button and sizes its icon', () => {
+    const css = generateModalCss('1461db', '480px', '650px');
+
+    expect(css).toContain('padding: 0;');
+    expect(css).toContain('border: none;');
+    expect(css).toContain('#transakCloseIcon svg {');
+  });
 });
