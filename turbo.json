@@ -19,7 +19,7 @@
       "outputs": ["coverage/**"]
     },
     "build": {
-      "outputs": ["lib/**"]
+      "outputs": ["lib/**", "dist/**"]
     }
   }
 }

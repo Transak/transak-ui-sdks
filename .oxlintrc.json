@@ -16,5 +16,5 @@
     "node": true,
     "es2024": true
   },
-  "ignorePatterns": ["**/node_modules/**", "**/lib/**", "**/coverage/**", "**/.turbo/**"]
+  "ignorePatterns": ["**/node_modules/**", "**/lib/**", "**/dist/**", "**/coverage/**", "**/.turbo/**"]
 }

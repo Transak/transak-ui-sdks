@@ -95,7 +95,7 @@ const typeCheckedLayer = [...tseslint.configs.recommendedTypeChecked, ...tseslin
 
 export default [
   {
-    ignores: ['**/node_modules/**', '**/lib/**', '**/coverage/**', '**/.turbo/**'],
+    ignores: ['**/node_modules/**', '**/lib/**', '**/dist/**', '**/coverage/**', '**/.turbo/**'],
   },
   { name: 'transak/linter-options', linterOptions: { reportUnusedDisableDirectives: 'off' } },
   {
