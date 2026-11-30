@@ -1,3 +1,0 @@
-export enum InternalEvents {
-  TRANSAK_ACH_PULL_REDIRECT_URL = 'TRANSAK_ACH_PULL_REDIRECT_URL',
-}

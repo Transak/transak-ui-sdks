@@ -6,7 +6,6 @@ import type { WebView, WebViewMessageEvent, WebViewProps } from 'react-native-we
 import { InAppBrowser } from 'react-native-inappbrowser-reborn';
 import packageJson from 'package.json';
 import { Events } from 'Constants/events';
-import { InternalEvents } from 'Constants/internal-events';
 import type { OnTransakEvent, TransakConfig } from 'Types/sdk-config.types';
 import { TransakWebView } from './TransakWebView';
 import { getLastWebViewProps, resetWebViewMock } from './test-setup/webview-mock';
@@ -55,7 +54,6 @@ describe('TransakWebView', () => {
     vi.mocked(Alert.alert).mockReset();
     vi.mocked(InAppBrowser.isAvailable).mockReset().mockResolvedValue(true);
     vi.mocked(InAppBrowser.open).mockReset().mockResolvedValue({ type: 'dismiss' });
-    vi.mocked(InAppBrowser.openAuth).mockReset().mockResolvedValue({ type: 'success', url: '' });
     vi.mocked(Linking.openURL).mockReset().mockResolvedValue(undefined);
   });
 
@@ -202,19 +200,21 @@ describe('TransakWebView', () => {
     });
   });
 
-  it('opens new windows in the browser', async () => {
-    renderWebView();
+  it('calls the partner onOpenWindow handler when the WebView opens a window', () => {
+    const onOpenWindow = vi.fn();
 
+    renderWebView({ onOpenWindow });
     openWindow(PLAID_URL);
 
-    await vi.waitFor(() => expect(InAppBrowser.open).toHaveBeenCalledWith(PLAID_URL, BROWSER_OPTIONS));
+    expect(onOpenWindow).toHaveBeenCalledWith({ nativeEvent: { targetUrl: PLAID_URL } });
+    expect(InAppBrowser.open).not.toHaveBeenCalled();
   });
 
   it('opens the URL with Linking when the in-app browser is unavailable', async () => {
     vi.mocked(InAppBrowser.isAvailable).mockResolvedValue(false);
     renderWebView();
 
-    openWindow(PLAID_URL);
+    sendMessage(PLAID_URL);
 
     await vi.waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PLAID_URL));
     expect(InAppBrowser.open).not.toHaveBeenCalled();
@@ -224,7 +224,7 @@ describe('TransakWebView', () => {
     vi.mocked(InAppBrowser.open).mockRejectedValue(new Error('Browser failed'));
     renderWebView();
 
-    openWindow(PLAID_URL);
+    sendMessage(PLAID_URL);
 
     await vi.waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Browser failed'));
   });
@@ -233,50 +233,9 @@ describe('TransakWebView', () => {
     vi.mocked(InAppBrowser.open).mockRejectedValue('failed');
     renderWebView();
 
-    openWindow(PLAID_URL);
+    sendMessage(PLAID_URL);
 
     await vi.waitFor(() => expect(InAppBrowser.open).toHaveBeenCalled());
     expect(Alert.alert).not.toHaveBeenCalled();
-  });
-
-  describe('ACH pull redirect', () => {
-    const REDIRECT_URL = 'partnerapp://ach';
-    const BANK_URL = 'https://bank.example.com/oauth';
-
-    const sendAchRedirect = () =>
-      sendMessage(JSON.stringify({ event_id: InternalEvents.TRANSAK_ACH_PULL_REDIRECT_URL, data: { redirectURL: REDIRECT_URL } }));
-
-    it('opens the next window as an auth session that returns to the redirect URL', async () => {
-      const onTransakEvent = vi.fn();
-
-      renderWebView({ onTransakEvent });
-      sendAchRedirect();
-      openWindow(BANK_URL);
-
-      await vi.waitFor(() => expect(InAppBrowser.openAuth).toHaveBeenCalledWith(BANK_URL, REDIRECT_URL, BROWSER_OPTIONS));
-      expect(InAppBrowser.open).not.toHaveBeenCalled();
-      expect(onTransakEvent).not.toHaveBeenCalled();
-    });
-
-    it('alerts when the auth session fails', async () => {
-      vi.mocked(InAppBrowser.openAuth).mockRejectedValue(new Error('Auth failed'));
-      renderWebView();
-      sendAchRedirect();
-
-      openWindow(BANK_URL);
-
-      await vi.waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Auth failed'));
-    });
-
-    it('does not alert for an auth session failure that is not an Error', async () => {
-      vi.mocked(InAppBrowser.openAuth).mockRejectedValue('failed');
-      renderWebView();
-      sendAchRedirect();
-
-      openWindow(BANK_URL);
-
-      await vi.waitFor(() => expect(InAppBrowser.openAuth).toHaveBeenCalled());
-      expect(Alert.alert).not.toHaveBeenCalled();
-    });
   });
 });
