@@ -1,3 +1,41 @@
 # Package manager
 pnpm-lock.yaml
 pnpm-workspace.yaml
+
+# IDE
+.idea
+.vscode
+.cursor
+.DS_Store
+
+# Logs
+logs
+*.log
+
+# Coverage directory used by tools like istanbul
+coverage
+*.lcov
+
+# Dependency directories
+node_modules
+package-lock.json
+
+# Build & Deploy
+.turbo
+.scannerwork
+dist
+lib
+storybook-static
+infra
+
+# Sentry Auth Token
+.env.sentry-build-plugin
+
+# HTTPS Certificates
+*.pem
+
+# Playwright
+test-results
+playwright-report
+
+# Misc
