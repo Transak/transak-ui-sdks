@@ -11,7 +11,10 @@ npm i @transak/ui-js-sdk
 ## Example usage
 
 ```html
-<div id="transakMount"></div>
+<div
+  id="transakMount"
+  style="width: 100%; height: 600px"
+></div>
 ```
 
 ```ts
@@ -22,8 +25,6 @@ const initializeTransak = async () => {
   const transakConfig: TransakConfig = {
     widgetUrl: 'api-generated-widgetUrl', // Required
     containerId: 'transakMount', // Id of the element where you want to initialize the iframe
-    widgetWidth: '100%', // Optional widget dimensions
-    widgetHeight: '600px',
   };
 
   let transak = new Transak(transakConfig);
@@ -66,8 +67,8 @@ Transak.on(Transak.EVENTS.TRANSAK_ORDER_SUCCESSFUL, (orderData) => {
 | :----------- | :----- | :------- | :----------------------------------------------------------------------------------------------------------------------- |
 | widgetUrl    | string | Yes      | [API generated widgetUrl](https://docs.transak.com/docs/migration-to-api-based-transak-widget-url#widget-url-generation) |
 | containerId  | string | No       | HTML element ID to mount the widget (omit for modal)                                                                     |
-| widgetWidth  | string | No       | Widget width (e.g., '100%', '400px')                                                                                     |
-| widgetHeight | string | No       | Widget height (e.g., '600px', '100vh')                                                                                   |
+| widgetWidth  | string | No       | Modal only. Widget width (e.g., '100%', '400px'). In embedded mode, the container's size controls the widget             |
+| widgetHeight | string | No       | Modal only. Widget height (e.g., '600px', '100vh'). In embedded mode, give the container an explicit height              |
 
 ### Using Modal UI
 
