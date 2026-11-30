@@ -41,8 +41,7 @@
     "query-string": "^9.3.0"
   },
   "devDependencies": {
-    "@types/events": "^3.0.3",
-    "tsup": "^8.5.0"
+    "@types/events": "^3.0.3"
   },
   "keywords": [
     "crypto",

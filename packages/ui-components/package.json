@@ -41,7 +41,5 @@
   "dependencies": {
     "@transak/ui-components-core": "workspace:*"
   },
-  "devDependencies": {
-    "tsup": "^8.3.5"
-  }
+  "devDependencies": {}
 }
