@@ -1,12 +1,13 @@
-import { forwardRef, useRef } from 'react';
+import { createElement, forwardRef, useRef } from 'react';
 import { Alert } from 'react-native';
-import { WebView, WebViewMessageEvent, WebViewProps } from 'react-native-webview';
+import type { WebViewMessageEvent, WebViewProps } from 'react-native-webview';
+import { WebView } from 'react-native-webview';
 import * as WebBrowser from 'expo-web-browser';
 import { generateGlobalTransakUrl } from 'Utils/generate-global-transak-url';
 import { parseAchRedirectUrl } from 'Utils/parse-ach-redirect-url';
 import { Events } from 'Constants/events';
-import { TransakWebViewInputs } from 'Types/sdk-config.types';
-import { EventTypes } from 'Types/events.types';
+import type { TransakWebViewInputs } from 'Types/sdk-config.types';
+import type { EventTypes } from 'Types/events.types';
 
 type WebViewOpenWindowEvent = Parameters<NonNullable<WebViewProps['onOpenWindow']>>[0];
 
@@ -90,6 +91,7 @@ const TransakWebView = forwardRef<WebView, TransakWebViewInputs>(({ transakConfi
     if (data?.startsWith('https://secure.plaid.com')) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       openInAppBrowser(data);
+
       return;
     }
 
@@ -108,21 +110,19 @@ const TransakWebView = forwardRef<WebView, TransakWebViewInputs>(({ transakConfi
     }
   };
 
-  return (
-    <WebView
-      ref={ref}
-      {...currentWebviewProps}
-      originWhitelist={['*']}
-      source={{ uri: transakUrl }}
-      enableApplePay
-      allowsInlineMediaPlayback
-      mediaPlaybackRequiresUserAction={false}
-      onMessage={onMessageHandler}
-      onOpenWindow={onOpenWindowHandler}
-      paymentRequestEnabled
-      javaScriptEnabled
-    />
-  );
+  return createElement(WebView, {
+    ...currentWebviewProps,
+    ref,
+    originWhitelist: ['*'],
+    source: { uri: transakUrl },
+    enableApplePay: true,
+    allowsInlineMediaPlayback: true,
+    mediaPlaybackRequiresUserAction: false,
+    onMessage: onMessageHandler,
+    onOpenWindow: onOpenWindowHandler,
+    paymentRequestEnabled: true,
+    javaScriptEnabled: true,
+  });
 });
 
 export { TransakWebView };
