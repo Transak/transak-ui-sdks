@@ -1,0 +1,28 @@
+# IDE
+.idea
+.vscode
+.claude
+.DS_Store
+
+# Logs
+logs
+*.log
+
+# Coverage
+coverage
+*.lcov
+
+# Dependency directories
+node_modules
+package-lock.json
+
+# Build
+.turbo
+dist
+lib
+*.tgz
+
+# Env files
+.env
+.env.*
+!.env.example
