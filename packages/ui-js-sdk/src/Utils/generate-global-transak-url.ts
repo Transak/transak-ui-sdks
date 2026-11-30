@@ -1,7 +1,7 @@
 import qs from 'query-string';
 import packageJson from 'package.json';
 import { validateURL, isValidURL } from 'Utils/validate-url';
-import { TransakConfig } from 'Types/sdk-config.types';
+import type { TransakConfig } from 'Types/sdk-config.types';
 
 export function generateGlobalTransakUrl(configData: TransakConfig) {
   const { name: sdkName, version: sdkVersion } = packageJson;

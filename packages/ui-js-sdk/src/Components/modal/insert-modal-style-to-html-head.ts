@@ -1,4 +1,4 @@
-import { TransakConfig } from 'Types/sdk-config.types';
+import type { TransakConfig } from 'Types/sdk-config.types';
 import { generateModalCss } from './generate-modal-css';
 
 export function insertModalStyleToHtmlHead(config: TransakConfig) {

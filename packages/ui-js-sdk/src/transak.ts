@@ -2,7 +2,7 @@ import events from 'events';
 import { Events } from 'Constants/events';
 import { renderIframeInCustomContainer } from 'Components/custom-container/render-iframe-in-custom-container';
 import { renderIframeInModal } from 'Components/modal/render-iframe-in-modal';
-import { TransakConfig } from 'Types/sdk-config.types';
+import type { TransakConfig } from 'Types/sdk-config.types';
 
 const eventEmitter = new events.EventEmitter();
 

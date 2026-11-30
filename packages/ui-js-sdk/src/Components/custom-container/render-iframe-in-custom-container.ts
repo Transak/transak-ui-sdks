@@ -1,6 +1,6 @@
 import { generateGlobalTransakUrl } from 'Utils/generate-global-transak-url';
 import { createIframe } from 'Utils/create-iframe';
-import { TransakConfig } from 'Types/sdk-config.types';
+import type { TransakConfig } from 'Types/sdk-config.types';
 import { insertCustomContainerStyleToHtmlHead } from './insert-custom-container-style-to-html-head';
 
 export function renderIframeInCustomContainer(config: TransakConfig) {

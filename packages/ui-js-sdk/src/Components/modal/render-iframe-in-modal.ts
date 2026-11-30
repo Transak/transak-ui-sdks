@@ -1,7 +1,7 @@
 import { closeIcon } from 'Assets/svg/close-icon';
 import { generateGlobalTransakUrl } from 'Utils/generate-global-transak-url';
 import { createIframe } from 'Utils/create-iframe';
-import { TransakConfig } from 'Types/sdk-config.types';
+import type { TransakConfig } from 'Types/sdk-config.types';
 import { insertModalStyleToHtmlHead } from './insert-modal-style-to-html-head';
 
 export function renderIframeInModal(config: TransakConfig, closeRequest: () => void) {
