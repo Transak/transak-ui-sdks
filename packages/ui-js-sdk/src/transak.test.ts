@@ -36,6 +36,89 @@ describe('Transak', () => {
     expect(document.querySelectorAll('#transakIframe')).toHaveLength(1);
   });
 
+  it('throws when another initialized instance exists', () => {
+    transak = new Transak({ widgetUrl });
+    transak.init();
+
+    expect(() => new Transak({ widgetUrl })).toThrow('[Transak SDK] => A Transak widget is already open. Close it before opening another.');
+    expect(document.querySelectorAll('#transakIframe')).toHaveLength(1);
+  });
+
+  it('throws when another uninitialized instance exists', () => {
+    transak = new Transak({ widgetUrl });
+
+    expect(() => new Transak({ widgetUrl })).toThrow('[Transak SDK] => A Transak widget is already open. Close it before opening another.');
+  });
+
+  it('creates an instance after the live one closes', () => {
+    const firstTransak = new Transak({ widgetUrl });
+
+    firstTransak.init();
+    firstTransak.close();
+
+    expect(() => {
+      transak = new Transak({ widgetUrl });
+    }).not.toThrow();
+  });
+
+  it('creates an instance after the live one is cleaned up', () => {
+    const firstTransak = new Transak({ widgetUrl });
+
+    firstTransak.init();
+    firstTransak.cleanup();
+
+    expect(() => {
+      transak = new Transak({ widgetUrl });
+    }).not.toThrow();
+  });
+
+  it('keeps the slot of the live instance when a closed instance closes again', () => {
+    const closedTransak = new Transak({ widgetUrl });
+
+    closedTransak.close();
+    transak = new Transak({ widgetUrl });
+    closedTransak.close();
+    closedTransak.cleanup();
+
+    expect(() => new Transak({ widgetUrl })).toThrow('[Transak SDK] => A Transak widget is already open. Close it before opening another.');
+  });
+
+  it('throws on a new instance after the live one is cleaned up and initialized again', () => {
+    transak = new Transak({ widgetUrl });
+    transak.init();
+    transak.cleanup();
+    transak.init();
+
+    expect(() => new Transak({ widgetUrl })).toThrow('[Transak SDK] => A Transak widget is already open. Close it before opening another.');
+  });
+
+  it('throws on init while another instance holds the slot', () => {
+    const cleanedTransak = new Transak({ widgetUrl });
+
+    cleanedTransak.init();
+    cleanedTransak.cleanup();
+    transak = new Transak({ widgetUrl });
+    transak.init();
+
+    expect(() => cleanedTransak.init()).toThrow('[Transak SDK] => A Transak widget is already open. Close it before opening another.');
+    expect(document.querySelectorAll('#transakIframe')).toHaveLength(1);
+  });
+
+  it('frees the slot when mounting fails', () => {
+    const failedTransak = new Transak({ widgetUrl, containerId: 'transakContainer' });
+
+    expect(() => failedTransak.init()).toThrow('[Transak SDK] => Please enter a valid containerId');
+
+    const container = document.createElement('div');
+
+    container.id = 'transakContainer';
+    document.body.appendChild(container);
+    transak = new Transak({ widgetUrl, containerId: 'transakContainer' });
+    transak.init();
+
+    expect(document.getElementById('transakIframe')?.parentElement).toBe(container);
+  });
+
   it('renders the widget in the custom container', () => {
     const container = document.createElement('div');
 

@@ -38,6 +38,7 @@ const transak = await initializeTransak();
 // This will trigger when the user closed the widget
 Transak.on(Transak.EVENTS.TRANSAK_WIDGET_CLOSE, () => {
   console.log('Transak SDK closed!');
+  transak.cleanup(); // Use transak.close() with the modal UI
 });
 
 /*
@@ -71,6 +72,10 @@ Transak.on(Transak.EVENTS.TRANSAK_ORDER_SUCCESSFUL, (orderData) => {
 ### Using Modal UI
 
 If you want to use our modal UI, do not pass the `containerId` and use `transak.close()` instead of `transak.cleanup()`
+
+### One widget at a time
+
+Only one widget can be open at a time. Call `transak.close()` or `transak.cleanup()` before creating another instance.
 
 ### React Gotchas
 

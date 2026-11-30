@@ -6,6 +6,10 @@ import type { TransakConfig } from 'Types/sdk-config.types';
 
 const eventEmitter = new events.EventEmitter();
 
+const WIDGET_ALREADY_OPEN_ERROR = '[Transak SDK] => A Transak widget is already open. Close it before opening another.';
+
+const widgetSlot: { instance?: Transak } = {};
+
 class Transak {
   readonly #config: TransakConfig;
 
@@ -22,7 +26,12 @@ class Transak {
   constructor(transakConfig: TransakConfig) {
     if (!transakConfig?.widgetUrl) throw new Error('[Transak SDK] => widgetUrl is required');
 
+    if (widgetSlot.instance) {
+      throw new Error(WIDGET_ALREADY_OPEN_ERROR);
+    }
+
     this.#config = transakConfig;
+    widgetSlot.instance = this;
   }
 
   static on = (type: keyof typeof Events, cb: (data: unknown) => void) => {
@@ -33,7 +42,18 @@ class Transak {
 
   init = () => {
     if (!this.#isInitialized) {
-      this.#renderIframe();
+      if (widgetSlot.instance && widgetSlot.instance !== this) throw new Error(WIDGET_ALREADY_OPEN_ERROR);
+
+      widgetSlot.instance = this;
+
+      try {
+        this.#renderIframe();
+      } catch (error) {
+        this.#freeSlot();
+
+        throw error;
+      }
+
       this.#isInitialized = true;
     }
   };
@@ -43,6 +63,7 @@ class Transak {
     this.#removeEventListener();
     this.#iframeElement?.remove();
     this.#isInitialized = false;
+    this.#freeSlot();
   };
 
   close = () => {
@@ -51,6 +72,11 @@ class Transak {
     this.#removeEventListener();
     this.#iframeElement = undefined;
     this.#isInitialized = false;
+    this.#freeSlot();
+  };
+
+  #freeSlot = () => {
+    if (widgetSlot.instance === this) widgetSlot.instance = undefined;
   };
 
   #renderIframe = () => {
