@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+allowBuilds:
+  esbuild: false
+  lefthook: true
+  react-native-inappbrowser-reborn: false
+  unrs-resolver: false
+verifyDepsBeforeRun: false
+scope: transak

@@ -1,0 +1,70 @@
+{
+  "name": "@transak/ui-expo-sdk",
+  "version": "1.2.0",
+  "description": "An Expo SDK for decentralized applications to onboard their global user base with fiat currency",
+  "type": "module",
+  "types": "lib/index.d.ts",
+  "main": "lib/index.cjs",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      },
+      "require": {
+        "types": "./lib/index.d.cts",
+        "default": "./lib/index.cjs"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "lib/**/*"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "oxlint --fix . && eslint --fix .",
+    "lint:check": "oxlint . && eslint .",
+    "check-types": "tsc -b",
+    "test": "vitest --run --coverage",
+    "prepack": "pnpm build"
+  },
+  "author": "Transak",
+  "license": "ISC",
+  "homepage": "https://docs.transak.com/docs/react-native-integration#transak-react-native-sdk",
+  "peerDependencies": {
+    "@react-native-community/netinfo": "*",
+    "@types/react": "*",
+    "expo-web-browser": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-webview": "*"
+  },
+  "dependencies": {
+    "query-string": "^9.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.13",
+    "expo-web-browser": "^15.0.8",
+    "react": "^19.1.1",
+    "react-dom": "19.1.1",
+    "react-native": "^0.81.4",
+    "react-native-webview": "^13.16.0",
+    "tsup": "^8.5.0"
+  },
+  "keywords": [
+    "crypto",
+    "cryptocurrency",
+    "fiat",
+    "on",
+    "off",
+    "ramp",
+    "sdk",
+    "react-native",
+    "expo"
+  ]
+}
