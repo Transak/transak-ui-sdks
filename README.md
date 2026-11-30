@@ -1,15 +1,18 @@
 # SDKs
 
-Public npm packages published from `customer-ui`. Each SDK is built with
-`tsup` to `dist/` (CJS + ESM + d.ts) and uses `publishConfig` to swap source
-entries for `dist/` entries at publish time.
+Public npm packages published from `sdks`. The `ui-components*` SDKs are built
+with `tsup` to `dist/` (CJS + ESM + d.ts) and use `publishConfig` to swap
+source entries for `dist/` entries at publish time.
 
-| Package                        | Purpose                                                               |
-| ------------------------------ | --------------------------------------------------------------------- |
-| `@transak/ui-components-core`  | Platform-agnostic internals shared by the others. Not for direct use. |
-| `@transak/ui-components`       | Browser SDK (iframe-based, callback API).                             |
-| `@transak/ui-components-react` | React wrapper around `@transak/ui-components`.                        |
-| `@transak/ui-components-rn`    | React Native wrapper (WebView).                                       |
+| Package                        | Purpose                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `@transak/ui-components-core`  | Platform-agnostic internals shared by the others. Not for direct use.                                   |
+| `@transak/ui-components`       | Browser SDK (iframe-based, callback API).                                                               |
+| `@transak/ui-components-react` | React wrapper around `@transak/ui-components`.                                                          |
+| `@transak/ui-components-rn`    | React Native wrapper (WebView).                                                                         |
+| `@transak/ui-js-sdk`           | A JavaScript SDK for decentralized applications to onboard their global user base with fiat currency.   |
+| `@transak/ui-react-native-sdk` | A React Native SDK for decentralized applications to onboard their global user base with fiat currency. |
+| `@transak/ui-expo-sdk`         | An Expo SDK for decentralized applications to onboard their global user base with fiat currency.        |
 
 Inter-package deps use `workspace:*` and are rewritten to concrete versions by
 `pnpm publish`.
@@ -29,10 +32,10 @@ symlinks reliably and pnpm hoists across workspaces. Tarballs sidestep both.
 Every time you change SDK source:
 
 ```bash
-# In customer-ui
-pnpm -r --filter "./sdks/*" run build
+# In sdks
+pnpm -r --filter "./packages/ui-components*" run build
 
-cd sdks/ui-components-core      && pnpm pack --pack-destination /path/to/fe-sdk-integration/vendor/transak-sdks/
+cd packages/ui-components-core      && pnpm pack --pack-destination /path/to/fe-sdk-integration/vendor/transak-sdks/
 cd ../ui-components             && pnpm pack --pack-destination /path/to/fe-sdk-integration/vendor/transak-sdks/
 cd ../ui-components-react       && pnpm pack --pack-destination /path/to/fe-sdk-integration/vendor/transak-sdks/
 cd ../ui-components-rn          && pnpm pack --pack-destination /path/to/fe-sdk-integration/vendor/transak-sdks/
