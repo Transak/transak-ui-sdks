@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalDependencies": ["tsconfig.base.json", "vitest.*.ts"],
+  "globalDependencies": ["tsconfig.base.json", "vitest.*.ts", "tsup.base.ts"],
   "tasks": {
     "format": {},
     "format:check": {},

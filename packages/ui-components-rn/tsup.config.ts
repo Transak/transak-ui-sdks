@@ -1,13 +1,10 @@
 import { defineConfig } from 'tsup';
+import { sharedTsupConfig } from '../../tsup.base';
 
 // eslint-disable-next-line import/no-default-export
 export default defineConfig({
-  entry: ['src/index.ts'],
+  ...sharedTsupConfig,
   format: ['esm', 'cjs'],
-  dts: true,
-  sourcemap: true,
-  clean: true,
   treeshake: true,
-  target: 'es2022',
   external: ['react', 'react/jsx-runtime', 'react-native', 'react-native-webview'],
 });
