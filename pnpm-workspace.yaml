@@ -7,3 +7,5 @@ allowBuilds:
   unrs-resolver: false
 verifyDepsBeforeRun: false
 scope: transak
+overrides:
+  '@expo/fingerprint>minimatch': ^11.0.1
