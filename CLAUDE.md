@@ -1,5 +1,11 @@
 # CLAUDE.md
 
+## Workflow
+
+- PRs into `main` are merged with a merge commit: every commit lands on `main` as is, so each must be signed and pass `commit-message-validator`.
+- Merging a version bump publishes it (`.github/workflows/release.yml`). Bump only when a release is intended.
+- Publishing is npm trusted publishing (OIDC). Never add an npm token to the repo, its secrets or `.npmrc`.
+
 ## SDKs (`packages/ui-components*`)
 
 - A thin transport with no state machine — only `isMounted`, which guards double mounts. Commands are never gated; while unmounted they are silent no-ops.
