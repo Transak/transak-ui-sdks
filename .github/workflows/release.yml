@@ -1,0 +1,87 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: checks and build
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.bumps.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Checks
+        run: pnpm exec turbo run lint:check format:check check-types test
+
+      - name: Build
+        run: pnpm exec turbo run build
+
+      - name: Version bumps
+        id: bumps
+        run: echo "packages=$(sh infra/version-bumps.sh | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+
+      - name: No version bump
+        if: steps.bumps.outputs.packages == ''
+        run: echo "No version bump"
+
+  publish:
+    name: publish
+    needs: build
+    if: needs.build.outputs.packages != ''
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - run: npm install --global npm@^11.5.1
+
+      - run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        env:
+          PACKAGES: ${{ needs.build.outputs.packages }}
+        run: |
+          filters=""
+          for package in $PACKAGES; do
+            filters="$filters --filter=./packages/$package"
+          done
+          pnpm exec turbo run build $filters
+
+      - name: Publish
+        env:
+          PACKAGES: ${{ needs.build.outputs.packages }}
+        run: sh infra/publish.sh $PACKAGES > "$RUNNER_TEMP/published.txt"
+
+      - name: Tag
+        run: |
+          while read -r tag; do
+            git tag "$tag"
+            git push origin "refs/tags/$tag"
+          done < "$RUNNER_TEMP/published.txt"
