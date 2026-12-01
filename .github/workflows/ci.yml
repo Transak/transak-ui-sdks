@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Commit messages
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: sh infra/check-commit-messages.sh "$BASE_REF"
+
+      - name: Affected packages
+        id: affected
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: echo "packages=$(sh infra/affected-packages.sh "$BASE_REF" | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+
+      - name: Filters
+        if: steps.affected.outputs.packages != ''
+        id: filters
+        env:
+          PACKAGES: ${{ steps.affected.outputs.packages }}
+        run: |
+          filters=""
+          for package in $PACKAGES; do
+            filters="$filters --filter=./packages/$package"
+          done
+          echo "filters=$filters" >> "$GITHUB_OUTPUT"
+
+      - name: Checks
+        if: steps.affected.outputs.packages != ''
+        run: pnpm exec turbo run lint:check format:check check-types test ${{ steps.filters.outputs.filters }}
+
+      - name: Build
+        if: steps.affected.outputs.packages != ''
+        run: pnpm exec turbo run build ${{ steps.filters.outputs.filters }}
+
+      - name: No affected package
+        if: steps.affected.outputs.packages == ''
+        run: echo "No package is affected by these changes."
