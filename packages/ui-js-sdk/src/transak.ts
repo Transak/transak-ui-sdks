@@ -19,6 +19,8 @@ class Transak {
 
   #iframeElement?: HTMLIFrameElement;
 
+  #previouslyFocusedElement?: Element | null;
+
   #isInitialized = false;
 
   static readonly EVENTS = Events;
@@ -64,6 +66,7 @@ class Transak {
     this.#iframeElement?.remove();
     this.#isInitialized = false;
     this.#freeSlot();
+    this.#restoreFocus();
   };
 
   close = () => {
@@ -73,10 +76,19 @@ class Transak {
     this.#iframeElement = undefined;
     this.#isInitialized = false;
     this.#freeSlot();
+    this.#restoreFocus();
   };
 
   #freeSlot = () => {
     if (widgetSlot.instance === this) widgetSlot.instance = undefined;
+  };
+
+  #restoreFocus = () => {
+    const element = this.#previouslyFocusedElement;
+
+    this.#previouslyFocusedElement = undefined;
+
+    if (element instanceof HTMLElement && element.isConnected) element.focus();
   };
 
   #renderIframe = () => {
@@ -88,11 +100,12 @@ class Transak {
       this.#styleElement = styleElement;
       this.#iframeElement = iframeElement;
     } else {
-      const { styleElement, rootElement, iframeElement } = renderIframeInModal(this.#config, this.#closeRequest);
+      const { styleElement, rootElement, iframeElement, previouslyFocusedElement } = renderIframeInModal(this.#config, this.#closeRequest);
 
       this.#styleElement = styleElement;
       this.#rootElement = rootElement;
       this.#iframeElement = iframeElement;
+      this.#previouslyFocusedElement = previouslyFocusedElement;
     }
   };
 

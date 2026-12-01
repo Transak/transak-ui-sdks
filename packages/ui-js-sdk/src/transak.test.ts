@@ -4,6 +4,15 @@ import { Transak } from './transak';
 
 const widgetUrl = 'https://global.transak.com';
 
+function focusTrigger() {
+  const trigger = document.createElement('button');
+
+  document.body.appendChild(trigger);
+  trigger.focus();
+
+  return trigger;
+}
+
 function postTransakMessage(data: unknown) {
   window.dispatchEvent(new MessageEvent('message', { data }));
 }
@@ -211,6 +220,56 @@ describe('Transak', () => {
     transak.init();
 
     expect(document.getElementById('transakIframe')?.parentElement).toBe(container);
+  });
+
+  it('moves focus to the close button on init and back to the trigger on close', () => {
+    const trigger = focusTrigger();
+
+    transak = new Transak({ widgetUrl });
+    transak.init();
+
+    expect(document.getElementById('transakCloseIcon')).toHaveFocus();
+
+    transak.close();
+
+    expect(trigger).toHaveFocus();
+  });
+
+  it('moves focus back to the trigger on cleanup', () => {
+    const trigger = focusTrigger();
+
+    transak = new Transak({ widgetUrl });
+    transak.init();
+    transak.cleanup();
+
+    expect(trigger).toHaveFocus();
+  });
+
+  it('closes without throwing when the trigger was removed', () => {
+    const trigger = focusTrigger();
+
+    transak = new Transak({ widgetUrl });
+    transak.init();
+    trigger.remove();
+
+    expect(() => transak?.close()).not.toThrow();
+    expect(trigger).not.toHaveFocus();
+  });
+
+  it('leaves focus on the page in the custom container', () => {
+    const trigger = focusTrigger();
+    const container = document.createElement('div');
+
+    container.id = 'transakContainer';
+    document.body.appendChild(container);
+    transak = new Transak({ widgetUrl, containerId: 'transakContainer' });
+    transak.init();
+
+    expect(trigger).toHaveFocus();
+
+    transak.close();
+
+    expect(trigger).toHaveFocus();
   });
 
   it('does nothing on close before init', () => {

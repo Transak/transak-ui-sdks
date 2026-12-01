@@ -26,6 +26,18 @@ describe('renderIframeInModal', () => {
     expect(iframeElement.src).toContain(widgetUrl);
   });
 
+  it('focuses the close button and returns the element focused before it opened', () => {
+    const trigger = document.createElement('button');
+
+    document.body.appendChild(trigger);
+    trigger.focus();
+
+    const { previouslyFocusedElement } = renderIframeInModal({ widgetUrl }, vi.fn());
+
+    expect(previouslyFocusedElement).toBe(trigger);
+    expect(document.getElementById('transakCloseIcon')).toHaveFocus();
+  });
+
   it('requests a close when the backdrop is clicked', () => {
     const closeRequest = vi.fn();
     const { rootElement } = renderIframeInModal({ widgetUrl }, closeRequest);

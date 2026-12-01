@@ -5,6 +5,7 @@ import type { TransakConfig } from 'Types/sdk-config.types';
 import { insertModalStyleToHtmlHead } from './insert-modal-style-to-html-head';
 
 export function renderIframeInModal(config: TransakConfig, closeRequest: () => void) {
+  const previouslyFocusedElement = document.activeElement;
   const styleElement = insertModalStyleToHtmlHead(config);
   const rootElement = document.createElement('div');
   const modal = document.createElement('div');
@@ -37,6 +38,7 @@ export function renderIframeInModal(config: TransakConfig, closeRequest: () => v
   rootElement.appendChild(modal);
 
   document.getElementsByTagName('body')[0].appendChild(rootElement);
+  closeButton.focus();
 
-  return { styleElement, rootElement, iframeElement };
+  return { styleElement, rootElement, iframeElement, previouslyFocusedElement };
 }

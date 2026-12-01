@@ -11,10 +11,8 @@ describe('renderIframeInModal keyboard access', () => {
     document.body.innerHTML = '';
   });
 
-  it('focuses the close button on the first Tab', async () => {
+  it('focuses the close button when the modal opens', () => {
     renderIframeInModal({ widgetUrl }, vi.fn());
-
-    await userEvent.tab();
 
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
@@ -23,7 +21,6 @@ describe('renderIframeInModal keyboard access', () => {
     const closeRequest = vi.fn();
 
     renderIframeInModal({ widgetUrl }, closeRequest);
-    await userEvent.tab();
     await userEvent.keyboard(key);
 
     expect(closeRequest).toHaveBeenCalledTimes(1);
