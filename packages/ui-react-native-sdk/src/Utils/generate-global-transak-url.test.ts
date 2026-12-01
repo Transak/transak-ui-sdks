@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import packageJson from 'package.json';
+import { name, version } from 'package.json';
 import type { TransakConfig } from 'Types/sdk-config.types';
 import * as validateUrlModule from './validate-url';
 import { generateGlobalTransakUrl } from './generate-global-transak-url';
@@ -10,8 +10,8 @@ describe('generateGlobalTransakUrl', () => {
 
     expect(url.origin).toBe('https://global.transak.com');
     expect(url.searchParams.get('apiKey')).toBe('key');
-    expect(url.searchParams.get('sdkName')).toBe(packageJson.name);
-    expect(url.searchParams.get('sdkVersion')).toBe(packageJson.version);
+    expect(url.searchParams.get('sdkName')).toBe(name);
+    expect(url.searchParams.get('sdkVersion')).toBe(version);
   });
 
   it('throws when the widget URL is invalid', () => {

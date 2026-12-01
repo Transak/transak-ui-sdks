@@ -1,10 +1,9 @@
 import qs from 'query-string';
-import packageJson from 'package.json';
+import { name as sdkName, version as sdkVersion } from 'package.json';
 import { validateURL, isValidURL } from 'Utils/validate-url';
 import type { TransakConfig } from 'Types/sdk-config.types';
 
 export function generateGlobalTransakUrl(configData: TransakConfig) {
-  const { name: sdkName, version: sdkVersion } = packageJson;
   const { widgetUrl } = configData || {};
 
   if (!isValidURL(widgetUrl)) {
