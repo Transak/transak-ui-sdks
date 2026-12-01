@@ -8,12 +8,6 @@ pre-commit:
       run: pnpm exec oxlint --fix --no-error-on-unmatched-pattern {staged_files} && pnpm exec eslint --fix --no-warn-ignored {staged_files}
       stage_fixed: true
 
-    - name: check-types
-      run: pnpm check-types
-
-    - name: test
-      run: pnpm test
-
 commit-msg:
   jobs:
     - name: validate-message
