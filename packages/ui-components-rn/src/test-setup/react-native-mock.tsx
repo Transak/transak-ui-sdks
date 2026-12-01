@@ -1,6 +1,9 @@
 type UrlListener = (event: { url: string }) => void;
 
+type AppStateListener = (status: string) => void;
+
 const urlListeners = new Set<UrlListener>();
+const appStateListeners = new Set<AppStateListener>();
 
 export const Linking = {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -20,3 +23,21 @@ export const Linking = {
 export const emitUrl = (url: string): void => {
   urlListeners.forEach((listener) => listener({ url }));
 };
+
+export const AppState = {
+  addEventListener: (_type: 'change', listener: AppStateListener) => {
+    appStateListeners.add(listener);
+
+    return {
+      remove: () => {
+        appStateListeners.delete(listener);
+      },
+    };
+  },
+};
+
+export const emitAppState = (status: string): void => {
+  appStateListeners.forEach((listener) => listener(status));
+};
+
+export const listenerCounts = () => ({ url: urlListeners.size, appState: appStateListeners.size });

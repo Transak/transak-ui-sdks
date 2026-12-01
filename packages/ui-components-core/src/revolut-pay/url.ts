@@ -11,9 +11,10 @@ export type BuildRevolutPayUrlInput = {
   sessionId: string;
   environment: RevolutPayEnvironment;
   paymentToken?: string;
+  sdkName?: string;
 };
 
-export const buildRevolutPayUrl = ({ sessionId, environment, paymentToken }: BuildRevolutPayUrlInput): string => {
+export const buildRevolutPayUrl = ({ sessionId, environment, paymentToken, sdkName }: BuildRevolutPayUrlInput): string => {
   if (typeof sessionId !== 'string' || sessionId.length === 0) {
     throw new Error('sessionId must be a non-empty string');
   }
@@ -30,6 +31,10 @@ export const buildRevolutPayUrl = ({ sessionId, environment, paymentToken }: Bui
 
   if (paymentToken) {
     url.searchParams.set('paymentToken', paymentToken);
+  }
+
+  if (sdkName) {
+    url.searchParams.set('sdkName', sdkName);
   }
 
   return url.toString();

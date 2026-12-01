@@ -1,14 +1,30 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
+import { Linking } from 'react-native';
 
 import { REVOLUT_PAY_EVENT } from '@transak/ui-components-core';
 
-import { fireWebViewMessage } from '#test-setup/webview-mock';
-import { TransakRevolutPay } from './TransakRevolutPay';
+import { emitAppState, emitUrl, listenerCounts } from '#test-setup/react-native-mock';
+import { fireWebViewMessage, getWebViewPostedMessages } from '#test-setup/webview-mock';
+import { isRevolutTopFrameLoad, TransakRevolutPay } from './TransakRevolutPay';
 
 const SESSION_ID = 'abc';
 const ENVIRONMENT = 'STAGING';
 const UI_MODULE_URL = 'https://revolut-pay-stg.transak.com/?sessionId=abc';
+const SDK_NAME_PARAM = 'sdkName=%40transak%2Fui-components-rn';
+
+const REVOLUT_LINK = 'https://sandbox-checkout.revolut.com/revolut-pay/order/tok_1';
+const RETURN_URL = 'partnerapp://checkout?moduleSessionId=ms_1';
+
+const resumeMessages = () =>
+  getWebViewPostedMessages('transak-webview')
+    .map((message) => JSON.parse(message) as { event_id: string; data: unknown })
+    .filter((message) => message.event_id === REVOLUT_PAY_EVENT.RESUME);
+
+const flushPromises = () =>
+  act(async () => {
+    await Promise.resolve();
+  });
 
 const fire = (data: unknown) => {
   act(() => {
@@ -31,7 +47,7 @@ describe('<TransakRevolutPay> (RN)', () => {
 
     const webview = screen.getByTestId('transak-webview');
 
-    expect(webview.getAttribute('data-src')).toBe(UI_MODULE_URL);
+    expect(webview.getAttribute('data-src')).toBe(`${UI_MODULE_URL}&${SDK_NAME_PARAM}`);
   });
 
   it('adds the paymentToken to the WebView url when given', () => {
@@ -43,7 +59,7 @@ describe('<TransakRevolutPay> (RN)', () => {
       />,
     );
 
-    expect(screen.getByTestId('transak-webview').getAttribute('data-src')).toBe(`${UI_MODULE_URL}&paymentToken=tok-1`);
+    expect(screen.getByTestId('transak-webview').getAttribute('data-src')).toBe(`${UI_MODULE_URL}&paymentToken=tok-1&${SDK_NAME_PARAM}`);
   });
 
   it('fires onReady when the MFE posts the ready event', () => {
@@ -164,5 +180,146 @@ describe('<TransakRevolutPay> (RN)', () => {
 
     expect(onSuccess).toHaveBeenCalledWith({ requestId: 'req-1' });
     expect(onError).toHaveBeenCalledWith({ code: 'PAYMENT_CAPTURE_FAILED', message: 'Payment declined' });
+  });
+
+  describe('Revolut Pay link', () => {
+    const renderAndOpenLink = async ({ onReady, onError }: { onReady?: () => void; onError?: () => void } = {}) => {
+      const utils = render(
+        <TransakRevolutPay
+          sessionId={SESSION_ID}
+          environment={ENVIRONMENT}
+          onReady={onReady}
+          onError={onError}
+        />,
+      );
+
+      fire({ event_id: REVOLUT_PAY_EVENT.OPEN_LINK, data: { url: REVOLUT_LINK } });
+      await flushPromises();
+
+      return utils;
+    };
+
+    it('opens the link natively without telling the partner', async () => {
+      const openURL = vi.spyOn(Linking, 'openURL');
+      const onReady = vi.fn();
+      const onError = vi.fn();
+
+      await renderAndOpenLink({ onReady, onError });
+
+      expect(openURL).toHaveBeenCalledWith(REVOLUT_LINK);
+      expect(onReady).not.toHaveBeenCalled();
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('ignores an open link event without a url', async () => {
+      const openURL = vi.spyOn(Linking, 'openURL');
+
+      render(
+        <TransakRevolutPay
+          sessionId={SESSION_ID}
+          environment={ENVIRONMENT}
+        />,
+      );
+
+      fire({ event_id: REVOLUT_PAY_EVENT.OPEN_LINK, data: {} });
+      await flushPromises();
+
+      expect(openURL).not.toHaveBeenCalled();
+    });
+
+    it('sends onError and resumes the module when the link cannot be opened', async () => {
+      vi.spyOn(Linking, 'openURL').mockRejectedValueOnce(new Error('No app'));
+      const onError = vi.fn();
+
+      await renderAndOpenLink({ onError });
+
+      expect(onError).toHaveBeenCalledWith({ code: 'REVOLUT_PAY_LINK_OPEN_FAILED', message: 'No app' });
+      expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: {} }]);
+    });
+
+    it('resumes when the return link arrives', async () => {
+      await renderAndOpenLink();
+
+      act(() => {
+        emitUrl(`${RETURN_URL}&_rp_s=true&_rp_oid=tok_1`);
+      });
+
+      expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: {} }]);
+    });
+
+    it('resumes when the user switches back by hand', async () => {
+      await renderAndOpenLink();
+
+      act(() => {
+        emitAppState('inactive');
+        emitAppState('background');
+        emitAppState('active');
+      });
+
+      expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: {} }]);
+    });
+
+    it('resumes once when the app comes back and the return link arrives', async () => {
+      await renderAndOpenLink();
+
+      act(() => {
+        emitAppState('background');
+        emitAppState('active');
+        emitUrl(RETURN_URL);
+        emitAppState('background');
+        emitAppState('active');
+      });
+
+      expect(resumeMessages()).toHaveLength(1);
+    });
+
+    it('does not resume when the app never left the foreground', async () => {
+      await renderAndOpenLink();
+
+      act(() => {
+        emitAppState('inactive');
+        emitAppState('active');
+      });
+
+      expect(resumeMessages()).toEqual([]);
+    });
+
+    it('does not resume when no link is open', () => {
+      render(
+        <TransakRevolutPay
+          sessionId={SESSION_ID}
+          environment={ENVIRONMENT}
+        />,
+      );
+
+      act(() => {
+        emitUrl(`${RETURN_URL}&_rp_s=true`);
+      });
+
+      expect(resumeMessages()).toEqual([]);
+    });
+
+    it('removes its listeners on unmount', async () => {
+      const before = listenerCounts();
+      const { unmount } = await renderAndOpenLink();
+
+      expect(listenerCounts()).toEqual({ url: before.url + 1, appState: before.appState + 1 });
+
+      unmount();
+
+      expect(listenerCounts()).toEqual(before);
+    });
+  });
+
+  it.each([
+    ['https://sandbox-merchant.revolut.com/page-revolut-pay.html', true, true],
+    ['https://checkout.revolut.com:443/pay', true, true],
+    ['https://revolut.com/', undefined, true],
+    ['https://merchant.revolut.com/embed', false, false],
+    ['https://revolut-pay-stg.transak.com/?sessionId=abc', true, false],
+    ['https://notrevolut.com/', true, false],
+    ['https://revolut.com.evil.io/', true, false],
+  ])('treats %s with isTopFrame %s as a blocked Revolut top-frame load: %s', (url, isTopFrame, isBlocked) => {
+    expect(isRevolutTopFrameLoad({ url, isTopFrame })).toBe(isBlocked);
   });
 });
