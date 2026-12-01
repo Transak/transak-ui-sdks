@@ -35,6 +35,11 @@
   },
   "author": "Transak",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Transak/transak-ui-sdks",
+    "directory": "packages/ui-js-sdk"
+  },
   "homepage": "https://docs.transak.com/docs/web-integration#transak-sdk-reactvueangularts",
   "dependencies": {
     "events": "^3.3.0",

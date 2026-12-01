@@ -35,6 +35,11 @@
   },
   "author": "Transak",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Transak/transak-ui-sdks",
+    "directory": "packages/ui-react-native-sdk"
+  },
   "homepage": "https://docs.transak.com/docs/react-native-integration#transak-react-native-sdk",
   "peerDependencies": {
     "@react-native-community/netinfo": "*",
