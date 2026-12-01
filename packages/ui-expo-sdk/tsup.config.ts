@@ -5,6 +5,5 @@ export default defineConfig({
   ...sharedTsupConfig,
   format: ['cjs', 'esm'],
   outDir: 'lib',
-  minify: true,
   splitting: true,
 });
