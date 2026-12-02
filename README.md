@@ -1,6 +1,7 @@
 # SDKs
 
-Public npm packages published from `sdks`. The `ui-components*` SDKs are built
+Public npm packages published from
+[Transak/transak-ui-sdks](https://github.com/Transak/transak-ui-sdks). The `ui-components*` SDKs are built
 with `tsup` to `dist/` (CJS + ESM + d.ts) and use `publishConfig` to swap
 source entries for `dist/` entries at publish time.
 
@@ -15,10 +16,24 @@ source entries for `dist/` entries at publish time.
 | `@transak/ui-expo-sdk`         | An Expo SDK for decentralized applications to onboard their global user base with fiat currency.        |
 
 Inter-package deps use `workspace:*` and are rewritten to concrete versions by
-`pnpm publish`.
+`pnpm pack`, which also applies each SDK's `publishConfig`.
 
-## Real npm publish (production)
+## Contributing
 
-Use the normal `pnpm publish` flow: the `publishConfig` block in each SDK's
-`package.json` swaps source entries for `dist/` entries and routes to
-`@transak:registry=https://registry.npmjs.org/` via `.npmrc`.
+- Open a PR into `main`. The `ci` workflow checks the packages the PR affects:
+  lint, format, types, tests and build.
+- PRs are merged with a merge commit, so every commit reaches `main` as it is.
+  Sign each commit and write its message in the commit-message format, for
+  example `Fix(ENG-12345): Short description`. The `ci` workflow checks each one.
+- A member of `@Transak/frontend` reviews every PR.
+
+## Releases
+
+Bump a package's `version` only when it should be released. On every push to
+`main`, the `release` workflow publishes each package whose version isn't on npm
+yet, in dependency order, and tags it `<package name>@<version>`. A frontend
+member other than the one who merged approves the run on the `npm` environment
+before anything is published.
+
+Publishing uses npm trusted publishing from GitHub Actions, with provenance. No
+npm token is stored anywhere; don't add one.
