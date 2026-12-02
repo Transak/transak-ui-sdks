@@ -23,8 +23,9 @@ Inter-package deps use `workspace:*` and are rewritten to concrete versions by
 - Open a PR into `main`. The `ci` workflow checks the packages the PR affects:
   lint, format, types, tests and build.
 - PRs are merged with a merge commit, so every commit reaches `main` as it is.
-  Sign each commit and write its message in the commit-message format, for
-  example `Fix(ENG-12345): Short description`. The `ci` workflow checks each one.
+  Sign each commit and write its message in the format `commitlint.config.cjs`
+  defines, for example `Fix(ENG-12345): Short description`. commitlint checks it
+  in the `commit-msg` hook, and the `ci` workflow checks each one.
 - A member of `@Transak/frontend` reviews every PR.
 
 ## Releases
