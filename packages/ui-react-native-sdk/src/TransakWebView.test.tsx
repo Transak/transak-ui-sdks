@@ -187,6 +187,16 @@ describe('TransakWebView', () => {
     await vi.waitFor(() => expect(InAppBrowser.open).toHaveBeenCalledWith(PLAID_URL, BROWSER_OPTIONS));
   });
 
+  it.each(['https://secure.plaid.com.evil.io/link', 'https://secure.plaid.com@evil.io/link', 'http://secure.plaid.com/link'])(
+    'does not open %s as Plaid',
+    (url) => {
+      renderWebView();
+
+      expect(() => sendMessage(url)).toThrow('Invalid transak event');
+      expect(InAppBrowser.open).not.toHaveBeenCalled();
+    },
+  );
+
   it('uses the theme color for the browser', async () => {
     renderWebView({ transakConfig: { widgetUrl: WIDGET_URL, themeColor: 'ff0000' } });
 
