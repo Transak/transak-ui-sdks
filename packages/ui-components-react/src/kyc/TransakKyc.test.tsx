@@ -1,12 +1,21 @@
 /* eslint-disable testing-library/no-node-access */
-import { createRef } from 'react';
+import { createRef, useRef } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, render } from '@testing-library/react';
+import { createTransakKyc } from '@transak/ui-components';
 
 import { KYC_EVENT } from '@transak/ui-components-core';
 
 import { TransakKyc } from './TransakKyc';
 import type { TransakKycRef } from './TransakKyc';
+
+vi.mock('react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react')>();
+
+  return { ...actual, useRef: vi.fn(actual.useRef) };
+});
+
+vi.mock('@transak/ui-components', { spy: true });
 
 const SESSION_ID = 'abc';
 const ENVIRONMENT = 'STAGING';
@@ -214,6 +223,36 @@ describe('<TransakKyc>', () => {
     expect(secondIframe).not.toBeNull();
     expect(secondIframe).not.toBe(firstIframe);
     expect(secondIframe?.src).toBe(nextUrl);
+  });
+
+  it('mounts nothing when the container ref is empty', () => {
+    vi.mocked(createTransakKyc).mockClear();
+    vi.mocked(useRef).mockReturnValueOnce(Object.defineProperty({ current: null }, 'current', { get: () => null, set: () => undefined }));
+
+    render(
+      <TransakKyc
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
+
+    expect(createTransakKyc).not.toHaveBeenCalled();
+    expect(findIframe()).toBeNull();
+  });
+
+  it('swallows a rejected mount', async () => {
+    const mount = vi.fn().mockRejectedValue(new Error('mount failed'));
+
+    vi.mocked(createTransakKyc).mockReturnValueOnce({ mount, next: vi.fn(), back: vi.fn(), unmount: vi.fn() });
+
+    render(
+      <TransakKyc
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
+
+    await vi.waitFor(() => expect(mount).toHaveBeenCalled());
   });
 
   it('unmounting the component removes the iframe', () => {
