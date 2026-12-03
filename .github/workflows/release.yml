@@ -1,4 +1,4 @@
-name: release
+name: Release
 
 on:
   push:
@@ -13,37 +13,40 @@ concurrency:
 
 jobs:
   build:
-    name: checks and build
+    name: Checks & Build
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.bumps.outputs.packages }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set Up Node
+        uses: actions/setup-node@v4
         with:
           node-version-file: package.json
 
-      - run: corepack enable
+      - name: Enable Corepack
+        run: corepack enable
 
-      - run: pnpm install --frozen-lockfile
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Checks
-        run: pnpm exec turbo run lint:check format:check check-types test
+      - name: Check Types
+        run: pnpm exec turbo run check-types
+
+      - name: Unit Tests
+        run: pnpm exec turbo run test
 
       - name: Build
         run: pnpm exec turbo run build
 
-      - name: Version bumps
+      - name: Find Packages to Publish
         id: bumps
         run: echo "packages=$(sh infra/version-bumps.sh | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
 
-      - name: No version bump
-        if: steps.bumps.outputs.packages == ''
-        run: echo "No version bump"
-
   publish:
-    name: publish
+    name: NPM Release
     needs: build
     if: needs.build.outputs.packages != ''
     runs-on: ubuntu-latest
@@ -52,17 +55,22 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set Up Node
+        uses: actions/setup-node@v4
         with:
           node-version-file: package.json
 
-      - run: npm install --global npm@^11.5.1
+      - name: Update npm
+        run: npm install --global npm@^11.5.1
 
-      - run: corepack enable
+      - name: Enable Corepack
+        run: corepack enable
 
-      - run: pnpm install --frozen-lockfile
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Build
         env:

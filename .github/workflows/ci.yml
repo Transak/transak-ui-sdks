@@ -1,4 +1,4 @@
-name: ci
+name: CI
 
 on:
   pull_request:
@@ -13,52 +13,55 @@ concurrency:
 
 jobs:
   ci:
-    name: ci
+    name: Checks & Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - name: Set Up Node
+        uses: actions/setup-node@v4
         with:
           node-version-file: package.json
 
-      - run: corepack enable
+      - name: Enable Corepack
+        run: corepack enable
 
-      - run: pnpm install --frozen-lockfile
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Commit messages
+      - name: Check Commit Messages
         env:
           BASE_REF: origin/${{ github.base_ref }}
         run: pnpm exec commitlint --from "$BASE_REF" --to HEAD
 
-      - name: Affected packages
+      - name: Detect Changes
         id: affected
         env:
           BASE_REF: origin/${{ github.base_ref }}
-        run: echo "packages=$(sh infra/affected-packages.sh "$BASE_REF" | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
-
-      - name: Filters
-        if: steps.affected.outputs.packages != ''
-        id: filters
-        env:
-          PACKAGES: ${{ steps.affected.outputs.packages }}
         run: |
+          packages=$(sh infra/affected-packages.sh "$BASE_REF" | tr '\n' ' ')
           filters=""
-          for package in $PACKAGES; do
+          for package in $packages; do
             filters="$filters --filter=./packages/$package"
           done
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "filters=$filters" >> "$GITHUB_OUTPUT"
 
-      - name: Checks
+      - name: Format & Lint
         if: steps.affected.outputs.packages != ''
-        run: pnpm exec turbo run lint:check format:check check-types test ${{ steps.filters.outputs.filters }}
+        run: pnpm exec turbo run format:check lint:check ${{ steps.affected.outputs.filters }}
+
+      - name: Check Types
+        if: ${{ !cancelled() && steps.affected.outputs.packages != '' }}
+        run: pnpm exec turbo run check-types ${{ steps.affected.outputs.filters }}
+
+      - name: Unit Tests
+        if: ${{ !cancelled() && steps.affected.outputs.packages != '' }}
+        run: pnpm exec turbo run test ${{ steps.affected.outputs.filters }}
 
       - name: Build
-        if: steps.affected.outputs.packages != ''
-        run: pnpm exec turbo run build ${{ steps.filters.outputs.filters }}
-
-      - name: No affected package
-        if: steps.affected.outputs.packages == ''
-        run: echo "No package is affected by these changes."
+        if: ${{ !cancelled() && steps.affected.outputs.packages != '' }}
+        run: pnpm exec turbo run build ${{ steps.affected.outputs.filters }}
