@@ -8,6 +8,8 @@ import { Events } from 'Constants/events';
 import type { TransakWebViewInputs } from 'Types/sdk-config.types';
 import type { EventTypes } from 'Types/events.types';
 
+const PLAID_URL_PATTERN = /^https:\/\/secure\.plaid\.com(?:[/?#]|$)/;
+
 const TransakWebView = forwardRef<WebView, TransakWebViewInputs>(({ transakConfig, onTransakEvent, ...webviewProps }, ref) => {
   const transakUrl = generateGlobalTransakUrl(transakConfig);
   const currentWebviewProps = { ...webviewProps };
@@ -69,7 +71,7 @@ const TransakWebView = forwardRef<WebView, TransakWebViewInputs>(({ transakConfi
       return;
     }
 
-    if (data?.startsWith('https://secure.plaid.com')) {
+    if (data && PLAID_URL_PATTERN.test(data)) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       openInAppBrowser(data);
 
