@@ -20,6 +20,8 @@ Inter-package deps use `workspace:*` and are rewritten to concrete versions by
 
 ## Contributing
 
+- Use Node.js `26.14.0` (`.nvmrc`). Install pnpm with `npx get-pnpm` or
+  `npm install -g pnpm` (it switches to the `packageManager` version), then `pnpm install`.
 - Open a PR into `main`. The `ci` workflow checks the packages the PR affects:
   lint, format, types, tests and build.
 - PRs are merged with a merge commit, so every commit reaches `main` as it is.
