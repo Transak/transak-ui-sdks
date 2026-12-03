@@ -1,10 +1,20 @@
 /* eslint-disable testing-library/no-node-access */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, render } from '@testing-library/react';
+import { useRef } from 'react';
+import { createTransakGooglePay } from '@transak/ui-components';
 
 import { GOOGLE_PAY_EVENT } from '@transak/ui-components-core';
 
 import { TransakGooglePay } from './TransakGooglePay';
+
+vi.mock('react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react')>();
+
+  return { ...actual, useRef: vi.fn(actual.useRef) };
+});
+
+vi.mock('@transak/ui-components', { spy: true });
 
 const SESSION_ID = 'abc';
 const ENVIRONMENT = 'STAGING';
@@ -79,6 +89,40 @@ describe('<TransakGooglePay>', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('fires onSuccess with the requestId', () => {
+    const onSuccess = vi.fn();
+
+    render(
+      <TransakGooglePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onSuccess={onSuccess}
+      />,
+    );
+
+    postFromIframe({ event_id: GOOGLE_PAY_EVENT.READY });
+    postFromIframe({ event_id: GOOGLE_PAY_EVENT.SUCCESS, data: { requestId: 'req_42' } });
+
+    expect(onSuccess).toHaveBeenCalledWith({ requestId: 'req_42' });
+  });
+
+  it('routes error events through onError', () => {
+    const onError = vi.fn();
+
+    render(
+      <TransakGooglePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+        onError={onError}
+      />,
+    );
+
+    postFromIframe({ event_id: GOOGLE_PAY_EVENT.READY });
+    postFromIframe({ event_id: GOOGLE_PAY_EVENT.ERROR, data: { code: 'PAYMENT_CAPTURE_FAILED' } });
+
+    expect(onError).toHaveBeenCalledWith({ code: 'PAYMENT_CAPTURE_FAILED' });
+  });
+
   it('uses the latest callback after a re-render without remounting', () => {
     const firstOnReady = vi.fn();
     const { rerender } = render(
@@ -137,6 +181,36 @@ describe('<TransakGooglePay>', () => {
     expect(secondIframe).not.toBeNull();
     expect(secondIframe).not.toBe(firstIframe);
     expect(secondIframe?.src).toBe(nextUrl);
+  });
+
+  it('mounts nothing when the container ref is empty', () => {
+    vi.mocked(createTransakGooglePay).mockClear();
+    vi.mocked(useRef).mockReturnValueOnce(Object.defineProperty({ current: null }, 'current', { get: () => null, set: () => undefined }));
+
+    render(
+      <TransakGooglePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
+
+    expect(createTransakGooglePay).not.toHaveBeenCalled();
+    expect(findIframe()).toBeNull();
+  });
+
+  it('swallows a rejected mount', async () => {
+    const mount = vi.fn().mockRejectedValue(new Error('mount failed'));
+
+    vi.mocked(createTransakGooglePay).mockReturnValueOnce({ mount, unmount: vi.fn() });
+
+    render(
+      <TransakGooglePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
+
+    await vi.waitFor(() => expect(mount).toHaveBeenCalled());
   });
 
   it('unmounting the component removes the iframe', () => {
