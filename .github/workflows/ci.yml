@@ -31,7 +31,7 @@ jobs:
       - name: Commit messages
         env:
           BASE_REF: origin/${{ github.base_ref }}
-        run: sh infra/check-commit-messages.sh "$BASE_REF"
+        run: pnpm exec commitlint --from "$BASE_REF" --to HEAD
 
       - name: Affected packages
         id: affected
