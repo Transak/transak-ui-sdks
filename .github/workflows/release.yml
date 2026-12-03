@@ -19,15 +19,15 @@ jobs:
       packages: ${{ steps.bumps.outputs.packages }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set Up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version-file: package.json
+          node-version-file: .nvmrc
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Install pnpm
+        run: npm install --global pnpm
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
@@ -56,18 +56,18 @@ jobs:
       id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set Up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version-file: package.json
+          node-version-file: .nvmrc
 
       - name: Update npm
         run: npm install --global npm@^11.5.1
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Install pnpm
+        run: npm install --global pnpm
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
