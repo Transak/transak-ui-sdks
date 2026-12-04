@@ -3,7 +3,7 @@ export function createIframe(src: string) {
 
   Object.assign(iframe, {
     id: 'transakIframe',
-    allow: 'camera;microphone;payment',
+    allow: 'camera;microphone;payment;accelerometer;gyroscope;magnetometer',
     src,
   });
 

@@ -23,7 +23,7 @@ const createIframe = (src: string): HTMLIFrameElement => {
   const iframe = document.createElement('iframe');
 
   iframe.setAttribute('src', src);
-  iframe.setAttribute('allow', 'camera; microphone');
+  iframe.setAttribute('allow', 'camera; microphone; accelerometer; gyroscope; magnetometer');
   iframe.setAttribute('title', 'KYC');
   iframe.setAttribute('data-transak-ui-module', 'kyc');
   iframe.style.border = 'none';
