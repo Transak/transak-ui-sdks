@@ -22,18 +22,18 @@ Inter-package deps use `workspace:*` and are rewritten to concrete versions by
 
 - Use Node.js `26.14.0` (`.nvmrc`). Install pnpm with `npx get-pnpm` or
   `npm install -g pnpm` (it switches to the `packageManager` version), then `pnpm install`.
-- Open a PR into `main`. The `ci` workflow checks the packages the PR affects:
+- Open a PR into `main`. The `CI` workflow checks the packages the PR affects:
   lint, format, types, tests and build.
 - PRs are merged with a merge commit, so every commit reaches `main` as it is.
   Sign each commit and write its message in the format `commitlint.config.cjs`
   defines, for example `Fix(ENG-12345): Short description`. commitlint checks it
-  in the `commit-msg` hook, and the `ci` workflow checks each one.
+  in the `commit-msg` hook, and the `CI` workflow checks each one.
 - A member of `@Transak/frontend` reviews every PR.
 
 ## Releases
 
 Bump a package's `version` only when it should be released. On every push to
-`main`, the `release` workflow publishes each package whose version isn't on npm
+`main`, the `Release` workflow publishes each package whose version isn't on npm
 yet, in dependency order, and tags it `<package name>@<version>`. A frontend
 member other than the one who merged approves the run on the `npm` environment
 before anything is published.
