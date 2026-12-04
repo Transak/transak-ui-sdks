@@ -69,27 +69,12 @@ jobs:
       - name: Install pnpm
         run: npm install --global pnpm
 
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build
+      - name: Tag
         env:
           PACKAGES: ${{ needs.build.outputs.packages }}
-        run: |
-          filters=""
-          for package in $PACKAGES; do
-            filters="$filters --filter=./packages/$package"
-          done
-          pnpm exec turbo run build $filters
+        run: sh infra/tag.sh $PACKAGES
 
       - name: Publish
         env:
           PACKAGES: ${{ needs.build.outputs.packages }}
-        run: sh infra/publish.sh $PACKAGES > "$RUNNER_TEMP/published.txt"
-
-      - name: Tag
-        run: |
-          while read -r tag; do
-            git tag "$tag"
-            git push origin "refs/tags/$tag"
-          done < "$RUNNER_TEMP/published.txt"
+        run: sh infra/publish.sh $PACKAGES
