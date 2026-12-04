@@ -60,7 +60,7 @@ afterEach(() => {
 });
 
 describe('createTransakKyc', () => {
-  it('inserts an iframe with the session url and camera/microphone permissions', async () => {
+  it('inserts an iframe with the session url, camera/microphone and motion sensor permissions', async () => {
     createContainer('slot');
     const kyc = createTransakKyc({ ...SESSION });
 
@@ -70,7 +70,7 @@ describe('createTransakKyc', () => {
 
     expect(iframe).not.toBeNull();
     expect(iframe?.src).toBe(UI_MODULE_URL);
-    expect(iframe?.getAttribute('allow')).toBe('camera; microphone');
+    expect(iframe?.getAttribute('allow')).toBe('camera; microphone; accelerometer; gyroscope; magnetometer');
     expect(iframe?.getAttribute('title')).toBe('KYC');
     expect(iframe?.parentElement?.id).toBe('slot');
   });
