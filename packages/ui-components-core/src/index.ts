@@ -24,12 +24,13 @@ export type {
   GooglePayOptions,
   TranslatedGooglePayEvent,
 } from './google-pay';
-export { REVOLUT_PAY_EVENT, buildRevolutPayUrl, dispatchRevolutPayEvent, translateRevolutPayEvent } from './revolut-pay';
+export { REVOLUT_PAY_ERROR_CODE, REVOLUT_PAY_EVENT, buildRevolutPayUrl, dispatchRevolutPayEvent, translateRevolutPayEvent } from './revolut-pay';
 export type {
   RevolutPayCallbacks,
   RevolutPayEnvironment,
   RevolutPaySuccessPayload,
   RevolutPayError,
+  RevolutPayErrorCode,
   RevolutPayEventId,
   RevolutPayMessage,
   RevolutPayOptions,

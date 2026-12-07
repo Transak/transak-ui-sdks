@@ -1,6 +1,6 @@
 {
   "name": "@transak/ui-components-core",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Platform-agnostic internals shared by @transak/ui-components, @transak/ui-components-react and @transak/ui-components-rn. Not intended for direct use by partners.",
   "license": "ISC",
   "repository": {
