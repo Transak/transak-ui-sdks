@@ -24,6 +24,10 @@ type WebViewHandle = {
 
 const LINK_OPEN_FAILED_CODE = 'REVOLUT_PAY_LINK_OPEN_FAILED';
 
+const RETURN_LINK_WAIT_MS = 1000;
+
+const REVOLUT_RETURN_PARAM_PREFIX = '_rp_';
+
 const REVOLUT_HOST_PATTERN = /^https:\/\/([^/?#]+\.)?revolut\.com(?:[/:?#]|$)/i;
 
 export const isRevolutTopFrameLoad = ({ url, isTopFrame }: { url: string; isTopFrame?: boolean }): boolean =>
@@ -39,6 +43,29 @@ const getOpenLinkUrl = (message: unknown): string | null => {
   return data.url;
 };
 
+const decode = (value: string): string => {
+  try {
+    return decodeURIComponent(value.replace(/\+/g, ' '));
+  } catch {
+    return value;
+  }
+};
+
+export const getRevolutReturnParams = (url: string): Record<string, string> => {
+  const query = url.split('#')[0]?.split('?')[1] ?? '';
+
+  return Object.fromEntries(
+    query
+      .split('&')
+      .map((pair): [string, string] => {
+        const separatorIndex = pair.indexOf('=');
+
+        return separatorIndex < 0 ? [decode(pair), ''] : [decode(pair.slice(0, separatorIndex)), decode(pair.slice(separatorIndex + 1))];
+      })
+      .filter(([key]) => key.startsWith(REVOLUT_RETURN_PARAM_PREFIX)),
+  );
+};
+
 const parse = (data: string): unknown => {
   try {
     return JSON.parse(data);
@@ -52,18 +79,29 @@ export function TransakRevolutPay({ sessionId, environment, paymentToken, onRead
   const propsRef = useRef({ onReady, onClick, onSuccess, onError });
   const isLinkOpenRef = useRef(false);
   const hasLeftAppRef = useRef(false);
+  const returnLinkWaitRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   propsRef.current = { onReady, onClick, onSuccess, onError };
 
   const uri = useMemo(() => buildRevolutPayUrl({ sessionId, environment, paymentToken, sdkName }), [sessionId, environment, paymentToken]);
 
-  const resume = useCallback(() => {
-    if (!isLinkOpenRef.current) return;
-
-    isLinkOpenRef.current = false;
-    hasLeftAppRef.current = false;
-    webViewRef.current?.postMessage(JSON.stringify({ event_id: REVOLUT_PAY_EVENT.RESUME, data: {} }));
+  const stopWaitingForReturnLink = useCallback(() => {
+    clearTimeout(returnLinkWaitRef.current);
+    returnLinkWaitRef.current = undefined;
   }, []);
+
+  const resume = useCallback(
+    (returnParams: Record<string, string> = {}) => {
+      stopWaitingForReturnLink();
+
+      if (!isLinkOpenRef.current) return;
+
+      isLinkOpenRef.current = false;
+      hasLeftAppRef.current = false;
+      webViewRef.current?.postMessage(JSON.stringify({ event_id: REVOLUT_PAY_EVENT.RESUME, data: returnParams }));
+    },
+    [stopWaitingForReturnLink],
+  );
 
   useEffect(() => {
     const appStateSubscription = AppState.addEventListener('change', (status) => {
@@ -71,20 +109,25 @@ export function TransakRevolutPay({ sessionId, environment, paymentToken, onRead
 
       if (status === 'background') {
         hasLeftAppRef.current = true;
+        stopWaitingForReturnLink();
 
         return;
       }
 
-      if (status === 'active' && hasLeftAppRef.current) resume();
+      if (status !== 'active' || !hasLeftAppRef.current) return;
+
+      stopWaitingForReturnLink();
+      returnLinkWaitRef.current = setTimeout(() => resume(), RETURN_LINK_WAIT_MS);
     });
 
-    const urlSubscription = Linking.addEventListener('url', resume);
+    const urlSubscription = Linking.addEventListener('url', ({ url }) => resume(getRevolutReturnParams(url)));
 
     return () => {
       appStateSubscription.remove();
       urlSubscription.remove();
+      stopWaitingForReturnLink();
     };
-  }, [resume]);
+  }, [resume, stopWaitingForReturnLink]);
 
   const openLink = (url: string) => {
     isLinkOpenRef.current = true;
