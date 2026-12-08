@@ -6,7 +6,7 @@ import { REVOLUT_PAY_EVENT } from '@transak/ui-components-core';
 
 import { emitAppState, emitUrl, listenerCounts } from '#test-setup/react-native-mock';
 import { fireWebViewMessage, getWebViewPostedMessages } from '#test-setup/webview-mock';
-import { isRevolutTopFrameLoad, TransakRevolutPay } from './TransakRevolutPay';
+import { getRevolutReturnParams, isRevolutTopFrameLoad, TransakRevolutPay } from './TransakRevolutPay';
 
 const SESSION_ID = 'abc';
 const ENVIRONMENT = 'STAGING';
@@ -15,6 +15,7 @@ const SDK_NAME_PARAM = 'sdkName=%40transak%2Fui-components-rn';
 
 const REVOLUT_LINK = 'https://sandbox-checkout.revolut.com/revolut-pay/order/tok_1';
 const RETURN_URL = 'partnerapp://checkout?moduleSessionId=ms_1';
+const RETURN_LINK_WAIT_MS = 1000;
 
 const resumeMessages = () =>
   getWebViewPostedMessages('transak-webview')
@@ -33,6 +34,7 @@ const fire = (data: unknown) => {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   document.body.innerHTML = '';
 });
 
@@ -237,40 +239,110 @@ describe('<TransakRevolutPay> (RN)', () => {
       expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: {} }]);
     });
 
-    it('resumes when the return link arrives', async () => {
+    it('resumes with the Revolut return values when the return link arrives', async () => {
       await renderAndOpenLink();
 
       act(() => {
-        emitUrl(`${RETURN_URL}&_rp_s=true&_rp_oid=tok_1`);
+        emitUrl(`${RETURN_URL}&_rp_oid=tok_1&_rp_dos=guest_card_checkout_screen`);
       });
 
-      expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: {} }]);
+      expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: { _rp_oid: 'tok_1', _rp_dos: 'guest_card_checkout_screen' } }]);
     });
 
-    it('resumes when the user switches back by hand', async () => {
-      await renderAndOpenLink();
+    describe('when the app comes back', () => {
+      const leaveAndComeBack = () => {
+        act(() => {
+          emitAppState('inactive');
+          emitAppState('background');
+          emitAppState('active');
+        });
+      };
 
-      act(() => {
-        emitAppState('inactive');
-        emitAppState('background');
-        emitAppState('active');
+      it('waits for the return link and resumes with its values', async () => {
+        vi.useFakeTimers();
+        await renderAndOpenLink();
+
+        leaveAndComeBack();
+
+        act(() => {
+          vi.advanceTimersByTime(RETURN_LINK_WAIT_MS - 1);
+          emitUrl(`${RETURN_URL}&_rp_dos=guest_card_checkout_screen`);
+          vi.advanceTimersByTime(RETURN_LINK_WAIT_MS);
+        });
+
+        expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: { _rp_dos: 'guest_card_checkout_screen' } }]);
       });
 
-      expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: {} }]);
-    });
+      it('resumes without return values when no return link arrives in time', async () => {
+        vi.useFakeTimers();
+        await renderAndOpenLink();
 
-    it('resumes once when the app comes back and the return link arrives', async () => {
-      await renderAndOpenLink();
+        leaveAndComeBack();
 
-      act(() => {
-        emitAppState('background');
-        emitAppState('active');
-        emitUrl(RETURN_URL);
-        emitAppState('background');
-        emitAppState('active');
+        act(() => {
+          vi.advanceTimersByTime(RETURN_LINK_WAIT_MS - 1);
+        });
+
+        expect(resumeMessages()).toEqual([]);
+
+        act(() => {
+          vi.advanceTimersByTime(1);
+        });
+
+        expect(resumeMessages()).toEqual([{ event_id: REVOLUT_PAY_EVENT.RESUME, data: {} }]);
       });
 
-      expect(resumeMessages()).toHaveLength(1);
+      it('stops waiting when the app leaves again', async () => {
+        vi.useFakeTimers();
+        await renderAndOpenLink();
+
+        leaveAndComeBack();
+
+        act(() => {
+          emitAppState('background');
+          vi.advanceTimersByTime(RETURN_LINK_WAIT_MS);
+        });
+
+        expect(resumeMessages()).toEqual([]);
+
+        act(() => {
+          emitAppState('active');
+          vi.advanceTimersByTime(RETURN_LINK_WAIT_MS);
+        });
+
+        expect(resumeMessages()).toHaveLength(1);
+      });
+
+      it('resumes once when the return link also arrives', async () => {
+        vi.useFakeTimers();
+        await renderAndOpenLink();
+
+        leaveAndComeBack();
+
+        act(() => {
+          emitUrl(RETURN_URL);
+          vi.advanceTimersByTime(RETURN_LINK_WAIT_MS);
+          emitAppState('background');
+          emitAppState('active');
+          vi.advanceTimersByTime(RETURN_LINK_WAIT_MS);
+        });
+
+        expect(resumeMessages()).toHaveLength(1);
+      });
+
+      it('stops waiting on unmount', async () => {
+        vi.useFakeTimers();
+        const { unmount } = await renderAndOpenLink();
+
+        leaveAndComeBack();
+        unmount();
+
+        act(() => {
+          vi.advanceTimersByTime(RETURN_LINK_WAIT_MS);
+        });
+
+        expect(resumeMessages()).toEqual([]);
+      });
     });
 
     it('does not resume when the app never left the foreground', async () => {
@@ -309,6 +381,16 @@ describe('<TransakRevolutPay> (RN)', () => {
 
       expect(listenerCounts()).toEqual(before);
     });
+  });
+
+  it.each([
+    ['partnerapp://checkout?moduleSessionId=ms_1&_rp_oid=tok_1&_rp_dos=a%20b#x', { _rp_oid: 'tok_1', _rp_dos: 'a b' }],
+    ['partnerapp://checkout?_rp_fr=Card+declined&_rp_s=', { _rp_fr: 'Card declined', _rp_s: '' }],
+    ['partnerapp://checkout?_rp_fr=%E0%A4%A', { _rp_fr: '%E0%A4%A' }],
+    ['partnerapp://checkout?moduleSessionId=ms_1', {}],
+    ['partnerapp://checkout', {}],
+  ])('reads the Revolut return values from %s', (url, params) => {
+    expect(getRevolutReturnParams(url)).toEqual(params);
   });
 
   it.each([
