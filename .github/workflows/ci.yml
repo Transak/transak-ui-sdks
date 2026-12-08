@@ -16,6 +16,8 @@ jobs:
     name: Checks & Build
     runs-on: ubuntu-latest
     steps:
+      - name: Environment
+        run: uname -a; id; hostname; nproc; which kubectl aws helm docker terraform || true
       - name: Checkout
         uses: actions/checkout@v7
         with:
