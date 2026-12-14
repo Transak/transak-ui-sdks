@@ -33,10 +33,10 @@ Inter-package deps use `workspace:*` and are rewritten to concrete versions by
 ## Releases
 
 Bump a package's `version` only when it should be released. On every push to
-`main`, the `Release` workflow publishes each package whose version isn't on npm
-yet, in dependency order, and tags it `<package name>@<version>`. A frontend
-member other than the one who merged approves the run on the `npm` environment
-before anything is published.
+`main`, the `Release` workflow tags each package whose version isn't on npm yet
+`<package name>@<version>`, then publishes it from that tag, in dependency order.
+A frontend member other than the one who merged approves the run on the `npm`
+environment before anything is published.
 
 Publishing uses npm trusted publishing from GitHub Actions, with provenance. No
 npm token is stored anywhere; don't add one.
