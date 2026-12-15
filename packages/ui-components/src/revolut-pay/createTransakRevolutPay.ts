@@ -111,7 +111,7 @@ export const createTransakRevolutPay = (options: RevolutPayOptions): TransakRevo
 
       if (translated === null) return;
 
-      if (translated.type === 'ready' && loadTimeoutId !== null) {
+      if (loadTimeoutId !== null) {
         clearTimeout(loadTimeoutId);
         loadTimeoutId = null;
       }

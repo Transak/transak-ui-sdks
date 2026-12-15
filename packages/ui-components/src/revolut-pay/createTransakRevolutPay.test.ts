@@ -322,6 +322,35 @@ describe('createTransakRevolutPay', () => {
     vi.useRealTimers();
   });
 
+  it('does not fire IFRAME_LOAD_FAILED after a resume that succeeds without ready', async () => {
+    vi.useFakeTimers();
+    createContainer('slot');
+    const onSuccess = vi.fn();
+    const onError = vi.fn();
+    const revolutPay = createTransakRevolutPay({ ...SESSION, paymentToken: 'tok_1', onSuccess, onError });
+
+    await revolutPay.mount('slot');
+    postMfeMessage(getMountedIframe(), { event_id: REVOLUT_PAY_EVENT.SUCCESS, data: { requestId: 'req_42' } });
+    vi.advanceTimersByTime(IFRAME_LOAD_TIMEOUT_MS);
+
+    expect(onSuccess).toHaveBeenCalledWith({ requestId: 'req_42' });
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('does not fire IFRAME_LOAD_FAILED after a resume that errors without ready', async () => {
+    vi.useFakeTimers();
+    createContainer('slot');
+    const onError = vi.fn();
+    const revolutPay = createTransakRevolutPay({ ...SESSION, paymentToken: 'tok_1', onError });
+
+    await revolutPay.mount('slot');
+    postMfeMessage(getMountedIframe(), { event_id: REVOLUT_PAY_EVENT.ERROR, data: { code: 'PAYMENT_CAPTURE_FAILED' } });
+    vi.advanceTimersByTime(IFRAME_LOAD_TIMEOUT_MS);
+
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'PAYMENT_CAPTURE_FAILED' }));
+  });
+
   it('keeps forwarding errors after an earlier error', async () => {
     createContainer('slot');
     const onError = vi.fn();
