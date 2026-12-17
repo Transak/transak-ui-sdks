@@ -102,6 +102,7 @@ const TransakWebView = forwardRef<WebView, TransakWebViewInputs>(({ transakConfi
     allowsInlineMediaPlayback: true,
     mediaPlaybackRequiresUserAction: false,
     onMessage: onMessageHandler,
+    paymentRequestEnabled: true,
   });
 });
 

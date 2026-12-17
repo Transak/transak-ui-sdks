@@ -4,6 +4,8 @@ React Native components that embed Transak UI modules in a `react-native-webview
 
 Peer dependencies: `react`, `react-native`, `react-native-webview`, `expo-web-browser`.
 
+Google Pay on Android needs `react-native-webview` 13.15.0 or later.
+
 ## Revolut Pay (`TransakRevolutPay`)
 
 ```tsx
@@ -71,6 +73,7 @@ New codes may be added, so handle unknown codes with a default.
 
 ### Release notes
 
+- 0.12.3: `TransakGooglePay` enables the Payment Request API on Android (needs `react-native-webview` 13.15.0 or later).
 - 0.12.2: `onError` codes are typed (`RevolutPayErrorCode`) and listed under Error codes.
 - 0.12.0: `TransakRevolutPay` opens the Revolut app (or the browser when the app is not installed) and
   completes the payment when the user returns to your app.

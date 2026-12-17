@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 
 import { GOOGLE_PAY_EVENT } from '@transak/ui-components-core';
 
-import { fireWebViewMessage } from '#test-setup/webview-mock';
+import { fireWebViewMessage, getWebViewProps } from '#test-setup/webview-mock';
 import { TransakGooglePay } from './TransakGooglePay';
 
 const SESSION_ID = 'abc';
@@ -32,6 +32,17 @@ describe('<TransakGooglePay> (RN)', () => {
     const webview = screen.getByTestId('transak-webview');
 
     expect(webview.getAttribute('data-src')).toBe(UI_MODULE_URL);
+  });
+
+  it('enables the Payment Request API on the WebView', () => {
+    render(
+      <TransakGooglePay
+        sessionId={SESSION_ID}
+        environment={ENVIRONMENT}
+      />,
+    );
+
+    expect(getWebViewProps('transak-webview')).toMatchObject({ paymentRequestEnabled: true });
   });
 
   it('fires onReady when the MFE posts the ready event', () => {

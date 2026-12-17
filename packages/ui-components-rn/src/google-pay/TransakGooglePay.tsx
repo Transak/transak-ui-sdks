@@ -37,6 +37,7 @@ export function TransakGooglePay({ sessionId, environment, onReady, onClick, onS
     <WebView
       source={{ uri }}
       onMessage={handleMessage}
+      paymentRequestEnabled
       style={{ flex: 1, backgroundColor: 'transparent' }}
     />
   );
