@@ -75,6 +75,7 @@ describe('TransakWebView', () => {
       enableApplePay: true,
       allowsInlineMediaPlayback: true,
       mediaPlaybackRequiresUserAction: false,
+      paymentRequestEnabled: true,
     });
   });
 

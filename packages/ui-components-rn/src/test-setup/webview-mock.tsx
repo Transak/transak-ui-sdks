@@ -24,6 +24,7 @@ type WebViewHandle = {
 const REGISTRY = new Map<string, (event: WebViewMessageEvent) => void>();
 const OPEN_WINDOW_REGISTRY = new Map<string, (event: WebViewOpenWindowEvent) => void>();
 const POSTED_MESSAGES = new Map<string, string[]>();
+const RENDERED_PROPS = new Map<string, WebViewProps>();
 
 export const fireWebViewMessage = (testId: string, data: string) => {
   const handler = REGISTRY.get(testId);
@@ -39,9 +40,13 @@ export const fireWebViewOpenWindow = (testId: string, targetUrl: string) => {
 
 export const webviewTestIds = () => Array.from(REGISTRY.keys());
 export const getWebViewPostedMessages = (testId: string) => POSTED_MESSAGES.get(testId) ?? [];
+export const getWebViewProps = (testId: string) => RENDERED_PROPS.get(testId);
 
-export const WebView = forwardRef<WebViewHandle, WebViewProps>(({ source, onMessage, onOpenWindow, testID, children }, ref) => {
+export const WebView = forwardRef<WebViewHandle, WebViewProps>((props, ref) => {
+  const { source, onMessage, onOpenWindow, testID, children } = props;
   const testId = testID ?? 'transak-webview';
+
+  RENDERED_PROPS.set(testId, props);
 
   useEffect(() => {
     if (onMessage) {
@@ -60,6 +65,7 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(({ source, onMess
       REGISTRY.delete(testId);
       OPEN_WINDOW_REGISTRY.delete(testId);
       POSTED_MESSAGES.delete(testId);
+      RENDERED_PROPS.delete(testId);
     };
   }, [onMessage, onOpenWindow, testId]);
 
